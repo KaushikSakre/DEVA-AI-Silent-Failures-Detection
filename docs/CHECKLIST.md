@@ -36,10 +36,10 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Define the run-record format
 - [ ] **(team)** Check the answer key for every failed task before counting it
 - [x] InfiAgent-DABench scorer wired in and tested with gold and wrong answers
-- [ ] DABStep scorer wired in and tested on the 10 dev tasks
+- [x] DABStep scorer wired in and tested on the 10 dev tasks
 - [ ] KramaBench metrics wired in and tested
 - [ ] DA-Code evaluators wired in and tested
-- [ ] Detector metrics (ROC AUC, precision, recall, confusion matrix)
+- [x] Detector metrics (ROC AUC, precision, recall, confusion matrix)
 - [x] Silent-error, non-delivery and false-stop rates (precision, recall and tests included; ROC AUC still to do)
 
 ## Phase 3 — Corruption detection (can start now)
@@ -112,3 +112,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Batch 1 review of the 20 answers: added second score and review file; found unchecked values and two doubtful passes |
 | 2026-12-11 | Batch 2: 50 tasks run; first verified natural silent error (dabench-450) |
 | 2026-12-11 | First checks: DEVA defects flagged; DEVA emptied one real table; replay caught dabench-450 with 2 false alarms |
+| 2026-12-11 | Added the DABStep scorer, confusion matrix and ROC AUC; live DEVA app moved to the last step |
