@@ -12,7 +12,7 @@ Before working, read:
 3. [decisions.md](docs/decisions.md): choices already made, and why
 4. the record in [implementation/](docs/implementation/) for the part you are touching
 
-[PLAN.md](docs/PLAN.md) explains the whole project; [literature.md](docs/literature.md) covers the papers.
+[PLAN.md](docs/PLAN.md) explains the whole project; [literature.md](docs/literature.md) covers the papers. Read [evaluation-design.md](docs/evaluation-design.md) before any evaluation, failure-labelling or experiment work.
 
 Before finishing:
 1. update that implementation record: what was done, why, which files, how to check it, results, what is still open
@@ -109,6 +109,7 @@ DEVA-main/
 │   ├── CHECKLIST.md          done and next
 │   ├── decisions.md          choices and reasons
 │   ├── literature.md         papers we build on
+│   ├── evaluation-design.md  how runs are recorded and graded
 │   └── implementation/       01-10, one record per part
 │
 │   Local only, not committed:
