@@ -30,6 +30,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Write the evaluation design (`docs/evaluation-design.md`)
 - [ ] **(team)** Approve the evaluation design (decision D13)
 - [ ] Define the run-record format
+- [ ] **(team)** Check the answer key for every failed task before counting it
 - [ ] InfiAgent-DABench scorer wired in and tested with gold and wrong answers
 - [ ] DABStep scorer wired in and tested on the 10 dev tasks
 - [ ] KramaBench metrics wired in and tested
@@ -96,3 +97,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Assignment 3 submitted; phase 0 closed |
 | 2026-12-11 | Created `silentguard/` (folder descriptions only, no code) |
 | 2026-12-11 | Reviewed four evaluation videos; added the proposed evaluation design |
+| 2026-12-11 | Added findings from the evals FAQ, Anthropic's article and arXiv:2601.08778 |
