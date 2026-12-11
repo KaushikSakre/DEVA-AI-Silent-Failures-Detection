@@ -6,7 +6,7 @@ Words used here: a **task** is one test; a **trial** is one attempt at it; the *
 
 ## 1. Sources
 
-Four videos (read from transcripts) and three articles the team chose. We have reproduced none of their numbers. Only source 7 is a research paper.
+Five videos (read from transcripts) and three articles the team chose. We have reproduced none of their numbers. Only source 7 is a research paper.
 
 | # | Source | What we take |
 |---|---|---|
@@ -17,6 +17,7 @@ Four videos (read from transcripts) and three articles the team chose. We have r
 | 5 | H. Husain and S. Shankar, [evals FAQ](https://hamel.dev/blog/posts/evals-faq/) (read in part) | Error analysis; pass/fail labels; testing a judge; guardrails versus evaluators |
 | 6 | Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents), Jan 2026 | pass^k; grade outcomes; start small; read transcripts |
 | 7 | T. Jin et al., [annotation errors in text-to-SQL benchmarks](https://arxiv.org/abs/2601.08778) (read in part) | Benchmark answer keys can be wrong |
+| 8 | Observability and eval video with [waku-agent](https://github.com/shenseanchen/waku-agent) (code MIT; `hosted/` and brand excluded) | Rule-based checks on a finished turn that need no correct answer |
 
 Video 4 is closest to our problem. It reports that a simple "is this correct?" AI judge caught only 5 of 26 labelled failures, because a wrong number in a tidy table looks right. That is one small example, but it is the failure we study.
 
@@ -39,7 +40,7 @@ Use them in this order.
 2. **People.** Read failed *and* passed traces. Check the scorer wiring before trusting any score.
 3. **AI judge**, only for what code cannot check. Use a different model from the agent, one judge per failure type, allow an "unknown" answer, and compare it with human labels before using its scores.
 
-Each check or label is **pass or fail**, not a rating. Grade the **outcome**, not the exact order of steps, since a different valid path should not fail.
+Each check or label is **pass or fail**, not a rating. A check may also answer **not applicable** when the record cannot settle it. Grade the **outcome**, not the exact order of steps, since a different valid path should not fail.
 
 DeepEval-style metrics (plan quality, step efficiency and so on) may be used to explore. They are not headline results.
 
@@ -68,10 +69,17 @@ Recall is the true positive rate; also report the true negative rate (correct ru
 **A design consequence.** The circuit breaker is a *guardrail*: it acts during the run. Source 5 advises that guardrails be fast and rule-based, and that AI judges rarely sit in that position. So the monitor should rest on deterministic checks, and any model-based signal must justify its extra time and cost.
 
 **Proposed comparison baselines**, so we can show the monitor is worth building:
+- B0: a grounded-numbers check (do the numbers in the answer appear in a tool output?), as in source 8
 - B1: a simple AI judge ("is this answer correct?")
 - B2: an AI judge with a rule-by-rule rubric
 - B3: counting failed checks
 - Ours: the trust / entropy monitor
+
+### What source 8 shows, and what it misses
+
+Its checks (read in `waku/ops/turn_evals.py`) include: numbers in the reply appear in a tool output or the user's message (passes at 90%); failed tool calls are retried or mentioned; stated spend matches the record; cost is within budget. They grade a finished turn and never stop it.
+
+For data analysis the grounded-numbers check is not enough. If the agent runs a query with the wrong filter or join, the wrong number **is** in the tool output, so the check passes. Catching that needs checks on how the number was produced (rows before and after, join keys, filters, types), which is what our operators record.
 
 ## 6. Rules for running
 
