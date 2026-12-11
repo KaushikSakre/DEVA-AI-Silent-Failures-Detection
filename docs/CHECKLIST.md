@@ -21,7 +21,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] **(team)** Choose model, provider and budget
 - [ ] **(team)** Provide API keys in `.env` (never commit it)
 - [x] Tidy the folder and write `.gitignore`
-- [ ] **(team)** Create the new repository and make the first commit
+- [x] **(team)** Create the new repository and make the first commit
 - [ ] Create a virtual environment and install `requirements.txt`
 - [ ] **(key)** Run unmodified DEVA end to end; save prompts, tool outputs, answers, cost
 - [ ] **(key)** Check whether the LLM's reported statistics match the tool output
@@ -91,3 +91,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Tidied for the new repository: `coursework/`, `notebooks/`, new README and `.gitignore`, removed DEVA snapshot copy; added decisions, literature and implementation records |
 | 2026-12-11 | Merged the two `AGENTS.md` files into one at the project root; added project structure |
 | 2026-12-11 | Assignment 3 submitted; phase 0 closed |
+| 2026-12-11 | Created `silentguard/` (folder descriptions only, no code) |
