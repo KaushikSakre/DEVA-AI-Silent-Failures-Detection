@@ -6,6 +6,8 @@ Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 6. Needs: model acce
 A silent error leaves no exception. Recording what each step read and produced gives something to check.
 
 ## Planned work
+- Include simple answer-level checks as a floor: numbers traceable to a tool output, failed calls mentioned, cost within budget ([evaluation-design.md](../evaluation-design.md), section 5)
+- Checks answer pass, fail or not applicable
 - Define the evidence record: operator, arguments, input hashes, counts before and after, warnings
 - Build operators: Discover, Scan, UnionScan, Probe, Query, Python, Bash, Answer
 - Add checks: missing columns, unexpected row loss, join fan-out, type changes, silent coercion, scope mismatch
