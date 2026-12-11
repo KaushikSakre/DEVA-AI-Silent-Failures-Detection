@@ -12,7 +12,7 @@ Every later result depends on scoring being right. Using each benchmark's own sc
 - Add silent-error, non-delivery and false-stop rates
 
 ## Planned files
-- `evaluation/`
+- `silentguard/evaluation/`
 
 ## How we will know it works
 Gold answers get full marks and deliberately wrong answers do not.
