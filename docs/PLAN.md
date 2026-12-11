@@ -144,7 +144,7 @@ Show the evidence log and breaker decisions in the Streamlit app. Write the pape
 
 ## 5. Decisions the team still has to make
 
-1. Which model and provider, and how much to spend?
+1. Providers are Groq and/or Gemini. Which models, and how much to spend?
 2. What are the submission deadlines? None are recorded here.
 3. Who owns which phase?
 4. Which machine runs the experiments?
