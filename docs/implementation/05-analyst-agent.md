@@ -37,7 +37,7 @@ This is a small pilot. It is **not** a benchmark score and cannot be compared wi
 | dabench-662 | Answered median 1.30; key says 1.31. 1.31 appears only if the one missing value is left inside `statistics.median`, which breaks its sorting | Agent right, key wrong |
 | dabench-62 | Removed outliers per country; the key removes them over the whole column | Question is ambiguous |
 
-So none of the 3 is a clear agent mistake. The 17 passes were not audited. These verdicts were made by an AI agent and need a team member to confirm them.
+So none of the 3 is a clear agent mistake. These verdicts were made by an AI agent and need a team member to confirm them.
 
 ## What this means
 - Answer keys and scoring must be checked by hand before a failure is counted as a silent error.
@@ -47,3 +47,6 @@ So none of the 3 is a clear agent mistake. The 17 passes were not audited. These
 - Team to confirm the 3 verdicts
 - Larger run and 3 trials (needed for pass^3)
 - Baselines on DABStep, DA-Code, KramaBench; DA-Code source data and most KramaBench data are not downloaded
+
+## Review of all 20
+See [03-evaluation.md](03-evaluation.md). The passes were read afterwards by an AI agent: the code matched the question in each, with the caveats on 349 and 760 and the unchecked values listed there. A team member has not yet reviewed them.
