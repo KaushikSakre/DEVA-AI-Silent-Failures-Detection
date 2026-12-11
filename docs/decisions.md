@@ -26,3 +26,4 @@ One row per choice that affects later work. Add new rows at the bottom. To chang
 | D20 | 2026-12-11 | Model-written code runs behind a code guard in a separate process | No stronger sandbox is set up yet; acceptable only for public benchmark data |
 | D21 | 2026-12-11 | Report a second, numeric score beside the official one; work in batches, 20 then 50 (user) | The official scorer fails equal numbers written differently; check the evaluation before scaling up |
 | D22 | 2026-12-11 | Checks are plain code over counts and only warn; no AI judge or extra agents for now | Free, repeatable, and simple enough to explain; stopping needs severity levels first |
+| D23 | 2026-12-11 | Work through the plan in order; run the live DEVA app last (user) | Measure and build first; the app run needs extra installation |
