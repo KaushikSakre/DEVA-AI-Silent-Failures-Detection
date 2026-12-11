@@ -36,3 +36,23 @@ The DABench tests are skipped if `raw/InfiAgent_DABench` is not present.
 - Scorers for DABStep, KramaBench and DA-Code.
 - ROC AUC and confusion matrix for the AutoVal track.
 - Runner, AI judge, human review export, report tables.
+
+## Does the evaluation work? Batch 1 (2026-12-11)
+The user asked to check inputs and outputs before scaling up: batches of 20, then 50. All 20 answers of `pilot-a0` were read, including the passes.
+
+Added:
+- `grade_dabench_numeric` in `graders/code.py`: a second score that compares numbers inside lists as numbers. The official score is unchanged.
+- `graders/human.py`: `python -m silentguard.evaluation.graders.human <run-id>` writes `experiments/runs/<run-id>/review.md` with input, output, answer key, code and a blank verdict line. It will not overwrite notes unless told to.
+- `tests/test_review.py`. 34 tests pass.
+
+| Finding | Detail |
+|---|---|
+| Official 17/20, numeric 18/20 | dabench-219 differs only by `9.00` vs `9.0` |
+| Some values are never checked | The key omits them, so any value passes: 5 values in 4 passing questions (732 count before; 177 and 140 p-value; 111 mean and median). Found by replacing each answered value with a wrong one |
+| A pass can be meaningless | dabench-349 asks for mean age, but `Age` in that table holds codes 0-4. Agent and key both report 1.10 and nobody warns |
+| A pass can be luck | dabench-760 asks which station has the most missing values. None has any, so all 16 tie; the agent and key both took the first |
+| A fail can be a wrong key | dabench-662 (see record 05) |
+
+So a pass from the scorer means "matched the key on the values the key has", not "correct". The 349 case is a natural example of a believable but meaningless answer, which the checks should flag.
+
+Not done: reading filled-in verdicts back; batch 2 (50 tasks).
