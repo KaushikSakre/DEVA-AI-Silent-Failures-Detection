@@ -12,9 +12,9 @@ A silent error leaves no exception. Recording what each step read and produced g
 - Log how often each check fires and how often it is right
 
 ## Planned files
-- `runtime/operators/`
-- `runtime/evidence.py`
-- `runtime/checks/`
+- `silentguard/operators/`
+- `silentguard/operators/evidence.py`
+- `silentguard/checks/`
 
 ## How we will know it works
 Each P01–P14 case is flagged and clean control cases are not.
