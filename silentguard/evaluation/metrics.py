@@ -5,6 +5,7 @@ Standard library only. A rate with nothing to divide by is None, never 0.
 from __future__ import annotations
 
 import random
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from math import comb
 
@@ -154,3 +155,29 @@ def holm(p_values: dict) -> dict:
         running = max(running, min(1.0, (len(ordered) - rank) * p_values[name]))
         adjusted[name] = running
     return adjusted
+
+
+def confusion_matrix(actual: list, flagged: list) -> dict:
+    """For a detector with a yes/no answer. actual[i]: item i really is bad; flagged[i]: we said so."""
+    if len(actual) != len(flagged):
+        raise ValueError("actual and flagged must have the same length")
+    pairs = Counter((bool(a), bool(f)) for a, f in zip(actual, flagged))
+    tp, fn, fp, tn = pairs[True, True], pairs[True, False], pairs[False, True], pairs[False, False]
+    return {"true_positive": tp, "false_negative": fn, "false_positive": fp, "true_negative": tn,
+            "precision": _ratio(tp, tp + fp), "recall": _ratio(tp, tp + fn),
+            "true_negative_rate": _ratio(tn, tn + fp)}
+
+
+def roc_auc(actual: list, scores: list):
+    """For a detector that gives a score: the chance that a bad item scores above a good one,
+    ties counting half. 0.5 is guessing. None unless both bad and good items are present."""
+    if len(actual) != len(scores):
+        raise ValueError("actual and scores must have the same length")
+    if any(s != s for s in scores):
+        raise ValueError("a score is not a number")
+    bad = [s for a, s in zip(actual, scores) if a]
+    good = sorted(s for a, s in zip(actual, scores) if not a)
+    if not bad or not good:
+        return None
+    wins = sum(bisect_left(good, s) + 0.5 * (bisect_right(good, s) - bisect_left(good, s)) for s in bad)
+    return wins / (len(bad) * len(good))
