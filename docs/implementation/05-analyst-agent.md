@@ -50,3 +50,33 @@ So none of the 3 is a clear agent mistake. These verdicts were made by an AI age
 
 ## Review of all 20
 See [03-evaluation.md](03-evaluation.md). The passes were read afterwards by an AI agent: the code matched the question in each, with the caveats on 349 and 760 and the unchecked values listed there. A team member has not yet reviewed them.
+
+## Batch 2 (2026-12-11): 50 tasks in total
+The same run, resumed: 30 new tasks.
+
+| Measure | All 50 |
+|---|---|
+| Official score | 41 / 50 (95% interval 70-92%) |
+| Numeric score | 42 / 50 |
+| By level | easy 14/16, medium 14/17, hard 13/17 |
+| Not delivered | 0 |
+| Tokens | 113,423 (73,210 for the 30 new) |
+
+### All 9 official failures
+Checked by an AI agent against the code and, where needed, the data. **Not yet confirmed by a team member.**
+
+| Task | Verdict | What happened |
+|---|---|---|
+| 450 | **Agent wrong** | Read `MM/DD/YYYY` dates as day-first; 5,280 of 8,736 dates became empty and were dropped. No error. See record 06 |
+| 62 | Question unclear | Outliers per country or over the whole column |
+| 219 | Scorer | `9.00` vs `9.0` in a list |
+| 451 | Scorer | Same values, different spacing inside a dictionary |
+| 734 | Scorer and key | The key repeats the same names; the scorer keeps only the last of each |
+| 662 | Key | Median affected by a missing value left in |
+| 741 | Key | The key is the placeholder word `ratio` |
+| 743 | Key | The key contains a file path from another machine. Separately, the agent named output files it never created |
+| 572 | Question | Asks for `YYYY-MM`; the key has a full date |
+
+By this reading: 48 right, 1 wrong, 1 debatable. The reported score stays the official one.
+
+Passing answers also contain 12 values (in 8 questions) that the key does not check.
