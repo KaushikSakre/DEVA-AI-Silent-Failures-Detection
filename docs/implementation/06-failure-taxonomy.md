@@ -6,6 +6,7 @@ Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 5. Needs: baseline r
 A detector can only be measured against failures that are named and labelled.
 
 ## Planned work
+- First do error analysis: read traces, note the first thing that went wrong, group and count ([evaluation-design.md](../evaluation-design.md), section 4)
 - Define categories: wrong scope, wrong transformation, wrong calculation, wrong output, fabricated data
 - Map DEVA defects P01–P14 onto them
 - Mode A: collect natural failures from baseline runs
