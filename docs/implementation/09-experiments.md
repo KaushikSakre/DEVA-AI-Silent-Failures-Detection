@@ -6,6 +6,7 @@ Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 8. Needs: model acce
 Shows how much each part of the system contributes.
 
 ## Planned work
+- Compare the monitor with a simple AI judge, a rubric judge and a failed-check count; at least 3 repeats per task ([evaluation-design.md](../evaluation-design.md), sections 5 and 6)
 - A0 baseline agent; A1 + operators and evidence; A2 + checks; A3 + monitor (warning only); A4 + breaker and repair
 - Same model, temperature 0, same step limit, repeated runs
 - Pilot on a small sample first and estimate cost
