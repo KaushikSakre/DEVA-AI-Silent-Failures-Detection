@@ -11,6 +11,7 @@ import pandas as pd
 
 from silentguard.agent.llm import BadReply
 from silentguard.agent.sandbox import run_code
+from silentguard.checks.rules import conversion_losses
 from silentguard.evaluation.records import StepRecord, Task, TrialRecord
 
 PROMPT_VERSION = "a0-v1"
@@ -83,6 +84,7 @@ def solve(task: Task, client, run_id: str, trial: int = 1, max_steps: int = 8) -
                     arguments={"code": code, "output": done["output"]}, input_hashes=[table_hash],
                     rows_before=done["rows_before"], rows_after=done["rows_after"],
                     columns_before=done["columns_before"], columns_after=done["columns_after"],
+                    checks=[conversion_losses(done["conversions"])],
                     error=done["error"], tokens=used if number == 0 else 0,
                     seconds=round(time.perf_counter() - began, 3)))
                 shown = done["output"] if done["ok"] else f"{done['output']}\nERROR: {done['error']}"
