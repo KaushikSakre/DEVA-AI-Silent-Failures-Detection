@@ -68,8 +68,9 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 ## Phase 6 — Typed operators and checks
 - [ ] Evidence-record format
 - [ ] Operators
-- [ ] Validation checks
-- [ ] Tests: P01–P14 flagged, clean controls not flagged
+- [x] First validation checks (DEVA steps; lost conversions in agent code)
+- [ ] Severity levels, and checks for filtering, grouping and joins
+- [x] Tests: P01–P11, P13, P14 flagged, clean controls not flagged (P12 not visible from tables)
 
 ## Phase 7 — Trust monitor and circuit breaker
 - [ ] Read and verify Liu 2026; write the signal definition
@@ -110,3 +111,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Built the plain agent and runner; 20-task pilot: 17/20 by the official scorer, none of the 3 failures a clear agent mistake |
 | 2026-12-11 | Batch 1 review of the 20 answers: added second score and review file; found unchecked values and two doubtful passes |
 | 2026-12-11 | Batch 2: 50 tasks run; first verified natural silent error (dabench-450) |
+| 2026-12-11 | First checks: DEVA defects flagged; DEVA emptied one real table; replay caught dabench-450 with 2 false alarms |
