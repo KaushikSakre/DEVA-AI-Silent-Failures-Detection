@@ -13,8 +13,8 @@ This is the project's main new idea: notice that trust is falling across steps a
 - Set thresholds on development data only
 
 ## Planned files
-- `runtime/monitor.py`
-- `runtime/breaker.py`
+- `silentguard/monitor/`
+- `silentguard/breaker/`
 
 ## How we will know it works
 Thresholds are fixed before test runs, and the entropy monitor is compared with the simple baseline.
