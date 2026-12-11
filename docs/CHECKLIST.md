@@ -98,3 +98,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Created `silentguard/` (folder descriptions only, no code) |
 | 2026-12-11 | Reviewed four evaluation videos; added the proposed evaluation design |
 | 2026-12-11 | Added findings from the evals FAQ, Anthropic's article and arXiv:2601.08778 |
+| 2026-12-11 | Added findings from the waku-agent video and code |
