@@ -56,3 +56,8 @@ Added:
 So a pass from the scorer means "matched the key on the values the key has", not "correct". The 349 case is a natural example of a believable but meaningless answer, which the checks should flag.
 
 Not done: reading filled-in verdicts back; batch 2 (50 tasks).
+
+## Rest of phase 2, started 2026-12-11
+- **DABStep scorer done.** Official `scorer.py` copied unchanged (CC BY 4.0) into `third_party/dabstep/`; adapter `datasets/dabstep.py` loads the 10 dev tasks without answers. All 10 gold answers pass and all 10 wrong ones fail.
+- **Confusion matrix and ROC AUC done** (`metrics.py`), checked by hand.
+- **KramaBench and DA-Code not wired yet.** Their scoring code was fetched from the same repositories into `raw/_extracted/KramaBench_eval/` and `raw/_extracted/DA_Code_eval/` (local only; KramaBench has no licence file, so do not commit it).
