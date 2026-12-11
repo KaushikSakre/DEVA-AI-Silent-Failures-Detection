@@ -25,7 +25,7 @@ python -m unittest discover -s tests -t .
 The DABench tests are skipped if `raw/InfiAgent_DABench` is not present.
 
 ## Results
-22 tests pass. On the 257 public questions, every correctly formatted gold answer passes and every deliberately wrong answer fails. These test the scoring, not any agent: **no agent has been scored.**
+22 tests pass. On the 257 public questions, every correctly formatted gold answer passes and every deliberately wrong answer fails. These test the scoring, not any agent. The first agent pilot is in [05-analyst-agent.md](05-analyst-agent.md); it showed that the official scorer can fail a correct list answer.
 
 ## Choices worth knowing
 - The official script leaves unanswered questions out of its accuracy. We count them as failures. When comparing with published numbers, state this.
