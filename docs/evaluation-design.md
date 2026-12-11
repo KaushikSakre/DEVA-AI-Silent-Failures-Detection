@@ -100,7 +100,7 @@ Source 7 reports annotation errors in 52.8% of the BIRD Mini-Dev examples and 62
 
 ## 8. Still open
 
-- Which model is the agent and which is the judge.
+- Which Groq or Gemini model is the agent and which is the judge.
 - Who labels, and how many traces they can read.
 - Cost of three repeats across the benchmarks.
 - Whether DeepEval installs on the project machine (not tried).
