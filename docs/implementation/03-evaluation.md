@@ -1,32 +1,38 @@
 # 03 — Evaluation harness
 
-Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 2. Needs: no model access.
+Status: **core built** (records, InfiAgent-DABench, measures). Plan: [PLAN.md](../PLAN.md), phase 2. Design: [evaluation-architecture.md](../evaluation-architecture.md).
+
+## What was done (2026-12-11)
+- Record types for tasks, run settings, steps, trials, checks and grades, with strict validation.
+- InfiAgent-DABench adapter. Tasks and answer keys are loaded separately.
+- The official closed-form scorer, copied unchanged (Apache-2.0) and wrapped.
+- Measures: outcome of each trial, accuracy, silent-error and non-delivery rates, detector precision, recall and true negative rate, pass^k, bootstrap intervals by task, exact McNemar, Holm.
 
 ## Why
-Every later result depends on scoring being right. Using each benchmark's own scorer keeps our numbers comparable with published ones.
+Every later result depends on scoring being right, and none of it needs a model.
 
-## Planned work
-- Build in the order of [evaluation-architecture.md](../evaluation-architecture.md), section 8
-- Log doubtful answer keys and report original and corrected-label scores separately ([evaluation-design.md](../evaluation-design.md), section 7)
-- Follow [evaluation-design.md](../evaluation-design.md): local step and task records; code scorers first, then people, then a checked AI judge
-- Fix one run-record format: task id, configuration, model, seed, answer, score, error raised, breaker action, tokens, seconds
-- Wire in the official scorers: InfiAgent-DABench `eval_closed_form.py`, DABStep `scorer.py`, KramaBench `metrics.py`, DA-Code `evaluators/`
-- Add detector metrics (ROC AUC, precision, recall, confusion matrix)
-- Add silent-error, non-delivery and false-stop rates
+## Files
+- `silentguard/evaluation/records.py`, `metrics.py`
+- `silentguard/evaluation/datasets/dabench.py`
+- `silentguard/evaluation/graders/code.py`
+- `silentguard/evaluation/third_party/infiagent/`
+- `tests/`
 
-## Planned files
-- `silentguard/evaluation/`
-
-## How we will know it works
-Gold answers get full marks and deliberately wrong answers do not.
-
-## What was done
-Nothing yet.
+## How to check
+```
+python -m unittest discover -s tests -t .
+```
+The DABench tests are skipped if `raw/InfiAgent_DABench` is not present.
 
 ## Results
-None yet.
+22 tests pass. On the 257 public questions, every correctly formatted gold answer passes and every deliberately wrong answer fails. These test the scoring, not any agent: **no agent has been scored.**
+
+## Choices worth knowing
+- The official script leaves unanswered questions out of its accuracy. We count them as failures. When comparing with published numbers, state this.
+- `processed/InfiAgent-DABench/*.csv` contain the answers. The adapter reads only the `id` column from them. Never give those files to an agent.
+- A rate with nothing to divide by is `None`.
 
 ## Still open
-- Check each upstream scorer's licence before copying it
-- DABStep has only 10 local answers
-- DA-Code metric functions have not been read yet
+- Scorers for DABStep, KramaBench and DA-Code.
+- ROC AUC and confusion matrix for the AutoVal track.
+- Runner, AI judge, human review export, report tables.
