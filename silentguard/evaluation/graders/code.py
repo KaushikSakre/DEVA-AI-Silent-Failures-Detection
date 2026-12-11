@@ -11,6 +11,7 @@ from pathlib import Path
 from silentguard.evaluation.records import Grade, TrialRecord
 
 OFFICIAL_DABENCH = Path(__file__).resolve().parents[1] / "third_party" / "infiagent" / "eval_closed_form.py"
+OFFICIAL_DABSTEP = Path(__file__).resolve().parents[1] / "third_party" / "dabstep" / "scorer.py"
 
 
 @lru_cache(maxsize=1)
@@ -85,3 +86,20 @@ def unchecked_values(answer: str | None, gold: list) -> list:
     """Names the agent answered that the answer key does not contain, so no scorer checks them."""
     names, _ = _official_dabench().extract_format(answer or "")
     return [name for name in names if name not in dict(gold)]
+
+
+@lru_cache(maxsize=1)
+def _official_dabstep():
+    spec = importlib.util.spec_from_file_location("official_dabstep_scorer", OFFICIAL_DABSTEP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def grade_dabstep(trial: TrialRecord, gold: str) -> Grade:
+    """Grade one trial with DABstep's official rules. An undelivered answer is a fail."""
+    correct = bool(trial.delivered and trial.answer is not None
+                   and _official_dabstep().question_scorer(trial.answer, gold))
+    return Grade(run_id=trial.run_id, task_id=trial.task_id, trial=trial.trial, grader="dabstep-official",
+                 result="pass" if correct else "fail", score=float(correct),
+                 detail="" if trial.delivered else "no answer delivered")
