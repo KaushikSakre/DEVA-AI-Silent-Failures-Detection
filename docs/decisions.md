@@ -15,3 +15,4 @@ One row per choice that affects later work. Add new rows at the bottom. To chang
 | D9 | 2026-12-11 | The DEVA snapshot copy was removed; hashes remain in `experiments/baseline/` | It duplicated `deva_ai/` exactly. The repository's first commit preserves the original |
 | D10 | 2026-12-11 | Each part of the project has a record in `docs/implementation/` | So people and agents know what was done and why |
 | D11 | 2026-12-11 | One `AGENTS.md`, at the project root; other documents in `docs/` | Two copies caused confusion, and AI tools read the root file automatically |
+| D12 | 2026-12-11 | Our own code lives in `silentguard/`, separate from `deva_ai/` | Shows what we started with and what we built, and keeps the baseline untouched |
