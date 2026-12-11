@@ -69,6 +69,8 @@ Choose the model provider and a spending limit. DEVA expects `MODEL`, `NVIDIA_NI
 Make the first commit before changing anything in `deva_ai/`.
 
 ### Phase 2 — Evaluation harness
+How runs are recorded and graded is set out in [evaluation-design.md](evaluation-design.md).
+
 Use each benchmark's own scorer; do not write our own version of an official metric.
 
 | Dataset | Scoring | Source |
