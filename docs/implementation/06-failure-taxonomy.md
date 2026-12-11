@@ -13,7 +13,7 @@ A detector can only be measured against failures that are named and labelled.
 - Two people label the same sample; report Cohen's kappa
 
 ## Planned files
-- `evaluation/failures/`
+- `silentguard/evaluation/failures/`
 
 ## How we will know it works
 Both failure sets are labelled, kept separate, and the labellers' agreement is reported.
