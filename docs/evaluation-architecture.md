@@ -1,6 +1,6 @@
 # Evaluation system architecture
 
-Status: **proposed design, not built**. 2026-12-11. How we grade is explained in [evaluation-design.md](evaluation-design.md); this file says what to build.
+Status: **proposed design; steps 1-3 of section 8 are built**. 2026-12-11. How we grade is explained in [evaluation-design.md](evaluation-design.md); this file says what to build.
 
 ## 1. What it must answer
 
@@ -56,7 +56,7 @@ The agent, checks, monitor and breaker receive only the question and files. Answ
 
 ## 5. Data formats
 
-Each run writes to `experiments/runs/<run_id>/`. This folder must be added to `.gitignore`, because records can contain dataset content.
+Each run writes to `experiments/runs/<run_id>/`. This folder is ignored by git, because records can contain dataset content.
 
 | File | Contents |
 |---|---|
@@ -87,7 +87,7 @@ A trial record:
 
 ```json
 {"run_id": "r1", "task_id": "dabench-5", "trial": 1, "answer": "...",
- "delivered": true, "warned": false, "breaker_action": null, "tokens": 0, "seconds": 0}
+ "delivered": true, "warned": false, "breaker_action": null, "error": null, "tokens": 0, "seconds": 0}
 ```
 
 ## 6. How each trial is counted
@@ -114,9 +114,9 @@ In order. Each step is finished only when its test passes.
 
 | # | Step | Done when | API key |
 |---|---|---|---|
-| 1 | Record types (`records.py`) | Bad records are rejected in tests | No |
-| 2 | InfiAgent-DABench adapter and official scorer | Gold answers score 100%, wrong ones do not | No |
-| 3 | Metrics | Hand-made records give hand-checked numbers | No |
+| 1 | **Done.** Record types (`records.py`) | Bad records are rejected in tests | No |
+| 2 | **Done.** InfiAgent-DABench adapter and official scorer | Gold answers score 100%, wrong ones do not | No |
+| 3 | **Done.** Metrics | Hand-made records give hand-checked numbers | No |
 | 4 | Record DEVA's tools by wrapping them, then write checks for P01-P14 | Each defect is flagged; clean controls are not | No |
 | 5 | AutoVal corruption track | Flights row gap explained; baseline reproduced or the gap written up | No |
 | 6 | Minimal agent and runner; pilot on 20-50 tasks | Records for every trial; cost per task known | **Yes** |
@@ -128,7 +128,7 @@ Steps 1-3 are the smallest useful system. Step 4 gives the first evidence that s
 
 ## 9. Decide before step 6
 
-1. Which model runs the agent, and which different model judges?
+1. Providers are Groq and/or Gemini. Which model runs the agent, and which different model judges?
 2. What is the budget? Three trials across several configurations multiplies cost.
 3. Who labels traces, and how many?
 4. Where does generated code run safely?
