@@ -12,7 +12,7 @@ Answers research question 2 and gives our first measured numbers. AutoVal is the
 - Add our own signals and compare with the reproduced baseline
 
 ## Planned files
-- `evaluation/corruption/`
+- `silentguard/evaluation/corruption/`
 
 ## How we will know it works
 ROC AUC close to the published 95% on both datasets, or a written explanation of the gap.
