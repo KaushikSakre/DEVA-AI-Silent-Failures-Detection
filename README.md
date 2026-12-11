@@ -82,6 +82,7 @@ DEVA-main/
 │   ├── decisions.md          choices and reasons
 │   ├── literature.md         papers we build on
 │   ├── evaluation-design.md  how runs are recorded and graded
+│   ├── evaluation-architecture.md  what to build, formats, next steps
 │   └── implementation/       01-10, one record per part
 │
 │   Local only, not committed:
