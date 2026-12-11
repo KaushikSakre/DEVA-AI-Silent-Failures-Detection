@@ -6,6 +6,7 @@ Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 2. Needs: no model a
 Every later result depends on scoring being right. Using each benchmark's own scorer keeps our numbers comparable with published ones.
 
 ## Planned work
+- Build in the order of [evaluation-architecture.md](../evaluation-architecture.md), section 8
 - Log doubtful answer keys and report original and corrected-label scores separately ([evaluation-design.md](../evaluation-design.md), section 7)
 - Follow [evaluation-design.md](../evaluation-design.md): local step and task records; code scorers first, then people, then a checked AI judge
 - Fix one run-record format: task id, configuration, model, seed, answer, score, error raised, breaker action, tokens, seconds
