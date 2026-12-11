@@ -1,27 +1,49 @@
 # 05 — Analyst agent
 
-Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 4. Needs: model access.
+Status: **plain agent (A0) built; first pilot of 20 tasks run**. Plan: [PLAN.md](../PLAN.md), phase 4.
 
 ## Why
 DEVA cannot answer questions about data, so it cannot run the four task benchmarks. We also need a plain agent without checks to compare against.
 
-## Planned work
-- Choose model and budget; record it in `decisions.md`
-- Build a code-running agent with a sandbox, no access to secrets, and a step limit
-- Run baselines in order: InfiAgent-DABench, DABStep, DA-Code, KramaBench
+## What was done (2026-12-11)
+- Groq chat client (`silentguard/agent/llm.py`). The key is read from `.env` (`GROQ_API_KEY` or `groq_api`).
+- Agent (`analyst.py`): the model may run Python on one loaded table, up to 8 turns. No checks, no breaker.
+- Guard for model-written code (`sandbox.py`): allowed imports only; no file, network or system access; separate process; 60 s limit; our environment variables are not passed on. **This is a guard, not a true sandbox.**
+- Runner (`silentguard/evaluation/runner.py`): saves records, resumes after a stop, grades afterwards. Only the grading step reads answer keys.
 
-## Planned files
-- `silentguard/agent/`
+## How to run and check
+```
+python -m unittest discover -s tests -t .
+python -m silentguard.evaluation.runner --run-id <new-id> --split train --limit 20
+```
+Records go to `experiments/runs/<run-id>/` (not committed).
 
-## How we will know it works
-A full baseline score on InfiAgent-DABench with saved run records.
+## Results: run `pilot-a0`
+Model `openai/gpt-oss-120b`, temperature 0, InfiAgent-DABench **train** split, 20 tasks, 1 trial. The 20 are the first 20 of a seeded sample of 50; the run was cut short at the user's request, so `config.json` says limit 50.
 
-## What was done
-Nothing yet.
+| Measure | Value |
+|---|---|
+| Official score | 17 / 20 correct (95% interval 70-100%) |
+| Not delivered | 0 |
+| By level | easy 4/4, medium 6/8, hard 7/8 |
+| Cost | 40,213 tokens; about 4 minutes of task time |
 
-## Results
-None yet.
+This is a small pilot. It is **not** a benchmark score and cannot be compared with published numbers.
+
+### The 3 failures, checked against the data
+| Task | What happened | Verdict |
+|---|---|---|
+| dabench-219 | Answered `9.03,9.00`; key says `9.03,9.0`. The scorer compares lists as text | Agent right, scorer too strict |
+| dabench-662 | Answered median 1.30; key says 1.31. 1.31 appears only if the one missing value is left inside `statistics.median`, which breaks its sorting | Agent right, key wrong |
+| dabench-62 | Removed outliers per country; the key removes them over the whole column | Question is ambiguous |
+
+So none of the 3 is a clear agent mistake. The 17 passes were not audited. These verdicts were made by an AI agent and need a team member to confirm them.
+
+## What this means
+- Answer keys and scoring must be checked by hand before a failure is counted as a silent error.
+- This model makes few mistakes on this benchmark, so it gives little material for studying silent errors. A harder benchmark or injected faults will be needed.
 
 ## Still open
-- No API key yet
-- DA-Code source data and most of the KramaBench data are not downloaded
+- Team to confirm the 3 verdicts
+- Larger run and 3 trials (needed for pass^3)
+- Baselines on DABStep, DA-Code, KramaBench; DA-Code source data and most KramaBench data are not downloaded
