@@ -70,7 +70,7 @@ def check_code(code: str) -> None:
 def run_code(code: str, table: str, timeout: float = 60.0) -> dict:
     """Run code with the table loaded as `df`. Never raises for a failure of the code itself."""
     result = {"ok": False, "output": "", "error": None, "rows_before": None, "columns_before": None,
-              "rows_after": None, "columns_after": None}
+              "rows_after": None, "columns_after": None, "conversions": []}
     try:
         check_code(code)
     except Blocked as exc:
