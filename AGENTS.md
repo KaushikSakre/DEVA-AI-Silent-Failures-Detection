@@ -58,7 +58,8 @@ The project's contribution (typed operators, validation checks, entropy-based tr
 | Live DEVA / any LLM run | Live DEVA never run (`crewai`, `openai`, `streamlit` not installed). Our own agent has run on Groq |
 | Evaluation harness | Core built: records, InfiAgent-DABench scorer, measures. Test: `python -m unittest discover -s tests -t .` |
 | Agent | Plain agent (A0) and runner built; 50-task DABench pilot (records 05, 06) |
-| Checks, monitor, breaker, full experiments | Not started |
+| Checks | First version: DEVA steps and lost conversions (record 07) |
+| Monitor, breaker, full experiments | Not started |
 | Model providers | Groq and/or Gemini (user, 2026-12-11). Groq key is in `.env` (name `groq_api`); no Gemini key |
 
 Our only model result is the 50-task pilot, which is not a benchmark score. All other performance numbers in the documents are quoted from papers.
