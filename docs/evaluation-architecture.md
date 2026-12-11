@@ -1,6 +1,6 @@
 # Evaluation system architecture
 
-Status: **proposed design; steps 1-3 of section 8 are built**. 2026-12-11. How we grade is explained in [evaluation-design.md](evaluation-design.md); this file says what to build.
+Status: **proposed design; steps 1-3 and 6 of section 8 are built**. 2026-12-11. How we grade is explained in [evaluation-design.md](evaluation-design.md); this file says what to build.
 
 ## 1. What it must answer
 
@@ -119,7 +119,7 @@ In order. Each step is finished only when its test passes.
 | 3 | **Done.** Metrics | Hand-made records give hand-checked numbers | No |
 | 4 | Record DEVA's tools by wrapping them, then write checks for P01-P14 | Each defect is flagged; clean controls are not | No |
 | 5 | AutoVal corruption track | Flights row gap explained; baseline reproduced or the gap written up | No |
-| 6 | Minimal agent and runner; pilot on 20-50 tasks | Records for every trial; cost per task known | **Yes** |
+| 6 | **Done** (20 tasks). Minimal agent and runner; pilot on 20-50 tasks | Records for every trial; cost per task known | **Yes** |
 | 7 | Error analysis on at least 100 traces | Failures counted by type | **Yes** |
 | 8 | Step checks, then monitor, then breaker | Developed on development tasks only | **Yes** |
 | 9 | Run A0-A4 and baselines B0-B3 | All tables produced by script | **Yes** |
