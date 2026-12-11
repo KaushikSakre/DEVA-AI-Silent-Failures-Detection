@@ -81,6 +81,7 @@ DEVA-main/
 │   ├── CHECKLIST.md          done and next
 │   ├── decisions.md          choices and reasons
 │   ├── literature.md         papers we build on
+│   ├── evaluation-design.md  how runs are recorded and graded
 │   └── implementation/       01-10, one record per part
 │
 │   Local only, not committed:
