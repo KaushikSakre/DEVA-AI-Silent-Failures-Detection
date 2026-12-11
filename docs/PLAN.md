@@ -31,13 +31,13 @@ Show that a runtime layer around a data-analysis agent can **catch wrong-but-bel
 
 | Part | What it does | Planned folder |
 |---|---|---|
-| Analyst agent | Answers a question over files by running operators. DEVA cannot do this today, so it must be added | `agent/` |
-| Typed operators | Discover, Scan, UnionScan, Probe, Query, Python, Bash, Answer (names follow RADAR). Each declares inputs and records what it saw | `runtime/operators/` |
-| Evidence log | One JSON line per step: operator, arguments, input hashes, row and column counts before and after, warnings | `runtime/evidence.py` |
-| Validation checks | Rules over the evidence: missing columns, unexpected row loss, join fan-out, type changes, silent coercion, scope mismatch | `runtime/checks/` |
-| Trust monitor | Combines check results and uncertainty over steps into one running score | `runtime/monitor.py` |
-| Circuit breaker | Below a threshold: stop, repair a limited number of times, or refuse | `runtime/breaker.py` |
-| Evaluation | Official scorers and our silent-error metrics, one command per dataset | `evaluation/` |
+| Analyst agent | Answers a question over files by running operators. DEVA cannot do this today, so it must be added | `silentguard/agent/` |
+| Typed operators | Discover, Scan, UnionScan, Probe, Query, Python, Bash, Answer (names follow RADAR). Each declares inputs and records what it saw | `silentguard/operators/` |
+| Evidence log | One JSON line per step: operator, arguments, input hashes, row and column counts before and after, warnings | `silentguard/operators/evidence.py` |
+| Validation checks | Rules over the evidence: missing columns, unexpected row loss, join fan-out, type changes, silent coercion, scope mismatch | `silentguard/checks/` |
+| Trust monitor | Combines check results and uncertainty over steps into one running score | `silentguard/monitor/` |
+| Circuit breaker | Below a threshold: stop, repair a limited number of times, or refuse | `silentguard/breaker/` |
+| Evaluation | Official scorers and our silent-error metrics, one command per dataset | `silentguard/evaluation/` |
 
 DEVA's original tools stay untouched as the "before" system. The 14 defects already found (P01–P14) become test cases: each check should flag the matching defect.
 
