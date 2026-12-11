@@ -28,6 +28,9 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 
 ## Phase 2 — Evaluation harness (can start now)
 - [x] Write the evaluation design (`docs/evaluation-design.md`)
+- [x] Write the evaluation architecture (`docs/evaluation-architecture.md`)
+- [ ] Record types with tests
+- [ ] Add `experiments/runs/` to `.gitignore`
 - [ ] **(team)** Approve the evaluation design (decision D13)
 - [ ] Define the run-record format
 - [ ] **(team)** Check the answer key for every failed task before counting it
@@ -99,3 +102,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Reviewed four evaluation videos; added the proposed evaluation design |
 | 2026-12-11 | Added findings from the evals FAQ, Anthropic's article and arXiv:2601.08778 |
 | 2026-12-11 | Added findings from the waku-agent video and code |
+| 2026-12-11 | Added the proposed evaluation architecture and next steps |
