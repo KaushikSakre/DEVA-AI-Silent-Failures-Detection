@@ -20,7 +20,11 @@ __pycache__/
 raw/
 processed/
 datasets/
+!silentguard/evaluation/datasets/
 *.zip
+
+# Run records may contain dataset content
+experiments/runs/
 
 # Coursework: contains names and registration numbers
 coursework/
