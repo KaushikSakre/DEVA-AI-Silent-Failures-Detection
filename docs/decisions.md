@@ -22,3 +22,5 @@ One row per choice that affects later work. Add new rows at the bottom. To chang
 | D16 | 2026-12-11 | Proposed, for team approval: the runtime never sees answer keys; checks are replayable functions of saved records | Keeps detector results meaningful and cheap to re-score |
 | D17 | 2026-12-11 | Model providers are Groq and/or Gemini (user) | Available to the team |
 | D18 | 2026-12-11 | Use official scoring code unchanged, but count unanswered tasks as failures | Comparable scoring without rewarding skipped questions |
+| D19 | 2026-12-11 | Pilot agent model is `openai/gpt-oss-120b` on Groq; a different model will judge | Largest general model the key offers; a judge should not grade itself |
+| D20 | 2026-12-11 | Model-written code runs behind a code guard in a separate process | No stronger sandbox is set up yet; acceptable only for public benchmark data |
