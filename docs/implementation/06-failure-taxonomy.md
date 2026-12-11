@@ -27,3 +27,18 @@ None yet.
 
 ## Still open
 - Categories come from the selection document; confirm them against the RADAR paper
+
+## First natural failure (Mode A), 2026-12-11
+Run `pilot-a0`, task `dabench-450` (average wind speed per month). Verified by parsing the dates both ways.
+
+| | |
+|---|---|
+| Agent code | `pd.to_datetime(..., dayfirst=True, errors='coerce')` |
+| Truth | Dates are `MM/DD/YYYY`; the question wrongly says `YYYY-MM-DD` |
+| Effect | 5,280 of 8,736 dates (60%) became empty and left the averages; others got the wrong month |
+| Visible sign | None: no error, 12 believable monthly values |
+| Check that would catch it | Count values turned empty by a conversion |
+
+The saved step record does **not** show it: the row count stays 8,736. Operators must also record new missing values per column.
+
+Possible second case, `dabench-743`: the answer names saved files, but no file was written (a made-up claim).
