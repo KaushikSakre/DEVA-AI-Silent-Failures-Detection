@@ -1,7 +1,7 @@
 # Analyst agent
 
-**Status: not built yet.**
+**Status: plain agent (A0) built.** No checks or breaker yet.
 
-A code-running agent that answers questions over data files, with a sandbox and a step limit. DEVA cannot do this today. Without checks it is also our baseline.
+A code-running agent that answers questions over one table, with a step limit. `sandbox.py` limits what the code may do; it is a guard, not a true sandbox.
 
 Record: [05-analyst-agent.md](../../docs/implementation/05-analyst-agent.md)
