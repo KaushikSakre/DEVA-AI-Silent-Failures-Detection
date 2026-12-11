@@ -11,7 +11,7 @@ DEVA cannot answer questions about data, so it cannot run the four task benchmar
 - Run baselines in order: InfiAgent-DABench, DABStep, DA-Code, KramaBench
 
 ## Planned files
-- `agent/`
+- `silentguard/agent/`
 
 ## How we will know it works
 A full baseline score on InfiAgent-DABench with saved run records.
