@@ -13,7 +13,8 @@ An AI data-analysis agent can run without any error and still return a believabl
 | Dataset verification and preprocessing | Done |
 | Evaluation code | Core built and tested; one of four benchmark scorers |
 | Plain analyst agent and 50-task pilot | Done |
-| Silent-error runtime and experiments | Not started |
+| First validation checks | Done |
+| Trust signal, circuit breaker and experiments | Not started |
 
 ## DEVA: the starting system
 
