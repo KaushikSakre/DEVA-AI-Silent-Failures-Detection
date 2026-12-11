@@ -12,7 +12,7 @@ Before working, read:
 3. [decisions.md](docs/decisions.md): choices already made, and why
 4. the record in [implementation/](docs/implementation/) for the part you are touching
 
-[PLAN.md](docs/PLAN.md) explains the whole project; [literature.md](docs/literature.md) covers the papers. Read [evaluation-design.md](docs/evaluation-design.md) before any evaluation, failure-labelling or experiment work.
+[PLAN.md](docs/PLAN.md) explains the whole project; [literature.md](docs/literature.md) covers the papers. Read [evaluation-design.md](docs/evaluation-design.md) before any evaluation, failure-labelling or experiment work, and [evaluation-architecture.md](docs/evaluation-architecture.md) before writing code in `silentguard/`. **The runtime must never see answer keys.**
 
 Before finishing:
 1. update that implementation record: what was done, why, which files, how to check it, results, what is still open
@@ -110,6 +110,7 @@ DEVA-main/
 │   ├── decisions.md          choices and reasons
 │   ├── literature.md         papers we build on
 │   ├── evaluation-design.md  how runs are recorded and graded
+│   ├── evaluation-architecture.md  what to build, formats, next steps
 │   └── implementation/       01-10, one record per part
 │
 │   Local only, not committed:
