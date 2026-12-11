@@ -18,7 +18,8 @@ Phase details and exit tests are in [PLAN.md](PLAN.md).
 Not done by an agent, and no longer needed for submission: re-running the three removed datasets, rebuilding the ZIP, executing the notebook, adding Airbnb. Re-run a dataset only when a later phase needs it.
 
 ## Phase 1 — Environment and DEVA baseline
-- [ ] **(team)** Choose model, provider and budget
+- [x] **(team)** Choose provider: Groq and/or Gemini
+- [ ] **(team)** Choose models and budget
 - [ ] **(team)** Provide API keys in `.env` (never commit it)
 - [x] Tidy the folder and write `.gitignore`
 - [x] **(team)** Create the new repository and make the first commit
@@ -29,17 +30,17 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 ## Phase 2 — Evaluation harness (can start now)
 - [x] Write the evaluation design (`docs/evaluation-design.md`)
 - [x] Write the evaluation architecture (`docs/evaluation-architecture.md`)
-- [ ] Record types with tests
-- [ ] Add `experiments/runs/` to `.gitignore`
+- [x] Record types with tests
+- [x] Add `experiments/runs/` to `.gitignore`
 - [ ] **(team)** Approve the evaluation design (decision D13)
-- [ ] Define the run-record format
+- [x] Define the run-record format
 - [ ] **(team)** Check the answer key for every failed task before counting it
-- [ ] InfiAgent-DABench scorer wired in and tested with gold and wrong answers
+- [x] InfiAgent-DABench scorer wired in and tested with gold and wrong answers
 - [ ] DABStep scorer wired in and tested on the 10 dev tasks
 - [ ] KramaBench metrics wired in and tested
 - [ ] DA-Code evaluators wired in and tested
 - [ ] Detector metrics (ROC AUC, precision, recall, confusion matrix)
-- [ ] Silent-error, non-delivery and false-stop rates
+- [x] Silent-error, non-delivery and false-stop rates (precision, recall and tests included; ROC AUC still to do)
 
 ## Phase 3 — Corruption detection (can start now)
 - [ ] Explain the Flights record-count gap (776,067 vs 147,640)
@@ -103,3 +104,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Added findings from the evals FAQ, Anthropic's article and arXiv:2601.08778 |
 | 2026-12-11 | Added findings from the waku-agent video and code |
 | 2026-12-11 | Added the proposed evaluation architecture and next steps |
+| 2026-12-11 | Built the evaluation core: records, DABench adapter and official scorer, measures, 22 tests |
