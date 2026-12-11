@@ -27,6 +27,8 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] **(key)** Check whether the LLM's reported statistics match the tool output
 
 ## Phase 2 — Evaluation harness (can start now)
+- [x] Write the evaluation design (`docs/evaluation-design.md`)
+- [ ] **(team)** Approve the evaluation design (decision D13)
 - [ ] Define the run-record format
 - [ ] InfiAgent-DABench scorer wired in and tested with gold and wrong answers
 - [ ] DABStep scorer wired in and tested on the 10 dev tasks
@@ -52,6 +54,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] **(key)** KramaBench baseline
 
 ## Phase 5 — Failures and taxonomy
+- [ ] Error analysis: read at least 100 baseline traces and count first failures
 - [ ] Write the taxonomy with one example per category
 - [ ] **(key)** Collect natural failures (Mode A)
 - [ ] **(team)** Two people label a shared sample; compute agreement
@@ -92,3 +95,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Merged the two `AGENTS.md` files into one at the project root; added project structure |
 | 2026-12-11 | Assignment 3 submitted; phase 0 closed |
 | 2026-12-11 | Created `silentguard/` (folder descriptions only, no code) |
+| 2026-12-11 | Reviewed four evaluation videos; added the proposed evaluation design |
