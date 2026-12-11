@@ -42,3 +42,6 @@ Run `pilot-a0`, task `dabench-450` (average wind speed per month). Verified by p
 The saved step record does **not** show it: the row count stays 8,736. Operators must also record new missing values per column.
 
 Possible second case, `dabench-743`: the answer names saved files, but no file was written (a made-up claim).
+
+## DEVA on a real table (Mode A), 2026-12-11
+`DES=+2006261.csv` from DABench: DEVA's preprocessing removed all 6 columns of 329 rows and reported success. The next tool then raised an error, so the pipeline does not finish silently, but the cleaning step itself does. Not yet tried through the live app. Details: [07](07-operators-and-checks.md).
