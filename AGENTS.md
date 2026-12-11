@@ -55,12 +55,13 @@ The project's contribution (typed operators, validation checks, entropy-based tr
 | Dataset verification | Done: `reports/dataset_verification.csv` |
 | Preprocessing (Assignment 3) | Run for 9 datasets; document written (`coursework/BeyondTokens_Assignment3_Final.docx`) |
 | Assignment 3 | **Submitted** (reported by the user on 2026-12-11). The local ZIP copy was deleted earlier |
-| Live DEVA / any LLM run | Never done: no API key, `crewai`, `openai`, `streamlit` not installed |
+| Live DEVA / any LLM run | Live DEVA never run (`crewai`, `openai`, `streamlit` not installed). Our own agent has run on Groq |
 | Evaluation harness | Core built: records, InfiAgent-DABench scorer, measures. Test: `python -m unittest discover -s tests -t .` |
-| Agent, runtime, experiments | Not started |
-| Model providers | Groq and/or Gemini (user, 2026-12-11). No key shared yet; keys go in `.env` |
+| Agent | Plain agent (A0) and runner built; 20-task DABench pilot (record 05) |
+| Checks, monitor, breaker, full experiments | Not started |
+| Model providers | Groq and/or Gemini (user, 2026-12-11). Groq key is in `.env` (name `groq_api`); no Gemini key |
 
-No model score of our own exists. Every performance number in the documents is quoted from a paper.
+Our only model result is the 20-task pilot, which is not a benchmark score. All other performance numbers in the documents are quoted from papers.
 
 ## 3. Rules
 
