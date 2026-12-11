@@ -1,0 +1,5 @@
+﻿71cf6adb29fe9dd61ae77bed2f5674db623959de38e2f0a51f74f6e91312e519  42989872  raw/AutoVal_DrugReviews/drugsCom_raw.zip
+f413f5869ef424a826bf1445e4282d7ccb4ae5c4ee631c129267aec571fe973a  8527669  raw/AutoVal_Flights/clean_flight.zip
+024e24a377cd5daf3fd9434458677da73e557b6712742a5292ca1110a74de4f4  84855  raw/AutoVal_Flights/flight_truth.zip
+49ff2f7e1bb3ec65a6d2143fca3363b1ae4d33dbdafee7242cdda2de4a662120  244491593  raw/DA_Code/drive/gold.zip
+f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b  23715478  raw/UCI_OnlineRetail/online_retail.zip

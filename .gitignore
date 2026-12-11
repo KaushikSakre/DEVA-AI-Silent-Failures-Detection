@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+my_venv/
+env/
+
+# Secrets
+.env
+.env.*
+
+# Python cache and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/
+
+# Data: large, some licences unconfirmed. Rebuild with the scripts in preprocessing/
+raw/
+processed/
+datasets/
+*.zip
+
+# Coursework: contains names and registration numbers
+coursework/

@@ -1,0 +1,17 @@
+# Decisions
+
+One row per choice that affects later work. Add new rows at the bottom. To change a decision, add a new row that says which one it replaces.
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| D1 | 2026-11-14 | RADAR is the primary base paper; AutoVal and Data Interpreter support it | Closest problem; they cover corruption detection and single-table agents |
+| D2 | 2026-11-14 | Final six: KramaBench, DABStep, DA-Code, InfiAgent-DABench, AutoVal Flights, AutoVal FBPosts | Four task benchmarks and two real-error datasets, each with a published number |
+| D3 | 2026-11-14 | MAST-Data replaces the two Pathak trajectory datasets | Pathak data is not public |
+| D4 | 2026-11-14 | Do not change `deva_ai/` until a live baseline is captured | Otherwise there is no "before" system to compare with |
+| D5 | 2026-11-14 | No rows removed in preprocessing; flag problems instead | Duplicates, gaps and corrupted rows are what the system must detect |
+| D6 | 2026-11-14 | Split before fitting; seed 42; time-ordered or grouped splits where records are related | Avoid leakage |
+| D7 | 2026-11-14 | Natural and injected failures are kept and reported separately | Injected results do not show real failure rates |
+| D8 | 2026-12-11 | Data and coursework files stay out of the repository | Size limits, unconfirmed licences, personal details |
+| D9 | 2026-12-11 | The DEVA snapshot copy was removed; hashes remain in `experiments/baseline/` | It duplicated `deva_ai/` exactly. The repository's first commit preserves the original |
+| D10 | 2026-12-11 | Each part of the project has a record in `docs/implementation/` | So people and agents know what was done and why |
+| D11 | 2026-12-11 | One `AGENTS.md`, at the project root; other documents in `docs/` | Two copies caused confusion, and AI tools read the root file automatically |

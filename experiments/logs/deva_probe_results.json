@@ -1,0 +1,281 @@
+{
+ "seed": 42,
+ "pandas": "2.3.3",
+ "numpy": "2.5.3",
+ "mode": "A-deterministic (unmodified tools, no LLM)",
+ "results": [
+  {
+   "probe": "P01",
+   "failure_category": "schema_mismatch_wrong_column_selection",
+   "claim": "Continuous all-distinct numeric column (price) dropped as unique/ID",
+   "confirmed": true,
+   "truth": "price retained",
+   "observed": {
+    "columns": [
+     "qty",
+     "cat"
+    ]
+   },
+   "evidence": [
+    "price (unique/ID)"
+   ]
+  },
+  {
+   "probe": "P02",
+   "failure_category": "schema_mismatch_wrong_column_selection",
+   "claim": "'paid_amount' dropped because name contains 'id' and cardinality>90%",
+   "confirmed": true,
+   "truth": "paid_amount retained",
+   "observed": {
+    "columns": [
+     "x"
+    ]
+   },
+   "evidence": [
+    "paid_amount (likely ID)"
+   ]
+  },
+  {
+   "probe": "P03",
+   "failure_category": "temporal_reasoning_error",
+   "claim": "ISO date strings lose '-' (cleaning runs before datetime inference); column not parsed as datetime",
+   "confirmed": true,
+   "truth": "order_date parsed as datetime64",
+   "observed": {
+    "dtype": "object"
+   },
+   "evidence": {
+    "datetime_columns": [],
+    "sample_after": [
+     "20200101",
+     "20200101",
+     "20200101"
+    ]
+   }
+  },
+  {
+   "probe": "P04",
+   "failure_category": "schema_mismatch_wrong_column_selection",
+   "claim": "String identifiers with leading zeros (ZIP) coerced to Int64, zeros lost",
+   "confirmed": true,
+   "truth": "zip kept as text",
+   "observed": {
+    "dtype": "Int64"
+   },
+   "evidence": {
+    "before": [
+     "00501",
+     "02134",
+     "10001",
+     "60601",
+     "90210"
+    ],
+    "after": [
+     "10001",
+     "2134",
+     "501",
+     "60601",
+     "90210"
+    ]
+   }
+  },
+  {
+   "probe": "P05",
+   "failure_category": "missing_value_imputation_changes_conclusion",
+   "claim": "15% non-numeric tokens silently coerced to NaN then filled with one constant; no flag preserved",
+   "confirmed": true,
+   "truth": "15 rows flagged unknown, not valued",
+   "observed": {
+    "fill_value": 59.752941176470586,
+    "true_mean_observed": 59.752941176470586
+   },
+   "evidence": {
+    "missing_values_handled_reported": 15,
+    "rows_equal_to_fill_value": 15,
+    "rows_out": 100
+   }
+  },
+  {
+   "probe": "P06",
+   "failure_category": "incorrect_outlier_removal_or_clipping",
+   "claim": "Genuine large values clipped at Q3+1.5*IQR; total changes materially",
+   "confirmed": true,
+   "truth": {
+    "sum": 53324.0
+   },
+   "observed": {
+    "sum_after": 18825.875,
+    "relative_change": 0.6469530605355938
+   },
+   "evidence": {
+    "outliers_handled": 47
+   }
+  },
+  {
+   "probe": "P07",
+   "failure_category": "incorrect_duplicate_removal",
+   "claim": "Identical rows representing distinct events are dropped without key or provenance",
+   "confirmed": true,
+   "truth": {
+    "rows": 10,
+    "sum_amount": 24.0
+   },
+   "observed": {
+    "rows": 4,
+    "sum_amount": 10.0
+   },
+   "evidence": {
+    "duplicates_removed": 6,
+    "rows_before": 10,
+    "rows_after": 4
+   }
+  },
+  {
+   "probe": "P08",
+   "failure_category": "missing_value_imputation_changes_conclusion",
+   "claim": "Mean/median imputation of structured-missing y collapses x-y correlation",
+   "confirmed": true,
+   "truth": {
+    "corr_true": 0.9691201317740565
+   },
+   "observed": {
+    "corr_after": 0.7098998665664034
+   },
+   "evidence": {
+    "imputed": 55
+   }
+  },
+  {
+   "probe": "P09",
+   "failure_category": "schema_mismatch_wrong_column_selection",
+   "claim": "Special-character cleaning merges distinct categories (C++/C#/C, AT&T/ATT)",
+   "confirmed": true,
+   "truth": {
+    "n_categories": 5
+   },
+   "observed": {
+    "n_categories": 2
+   },
+   "evidence": {
+    "before": 5,
+    "after": 2
+   }
+  },
+  {
+   "probe": "P10a",
+   "failure_category": "schema_mismatch_wrong_column_selection",
+   "claim": "Datetime inferred in preprocessing is lost in CSV hand-off; FE label-encodes it as a categorical",
+   "confirmed": true,
+   "truth": "date kept as datetime",
+   "observed": {
+    "engineered_when_sample": [
+     1,
+     3,
+     0,
+     0,
+     2
+    ]
+   },
+   "evidence": {
+    "preproc_datetime_columns": [
+     "when"
+    ],
+    "fe_encoding": {
+     "when": "label_encoding",
+     "grp": "label_encoding",
+     "score": "label_encoding"
+    }
+   }
+  },
+  {
+   "probe": "P10b",
+   "failure_category": "tool_execution_error_reporting",
+   "claim": "FE final_shape[1] reports feature count, not the actual number of columns in the file",
+   "confirmed": false,
+   "truth": {
+    "shape": [
+     300,
+     3
+    ]
+   },
+   "observed": {
+    "reported": [
+     300,
+     3
+    ]
+   },
+   "evidence": {
+    "reported": [
+     300,
+     3
+    ],
+    "actual": [
+     300,
+     3
+    ]
+   }
+  },
+  {
+   "probe": "P11",
+   "failure_category": "category_encoding_and_scaling_error",
+   "claim": "Integer ordinal 1..10 treated as categorical and label-encoded in string-lexicographic order (10 sorts before 2)",
+   "confirmed": true,
+   "truth": {
+    "order_preserved": true
+   },
+   "observed": {
+    "pearson(original,encoded)": 0.5521282727613808
+   },
+   "evidence": {
+    "encoding": "label_encoding",
+    "spearman_like_pearson": 0.5521282727613808
+   }
+  },
+  {
+   "probe": "P12",
+   "failure_category": "data_leakage",
+   "claim": "Scaler/encoder fit on the entire table (no train/test boundary) before the insights model is fit",
+   "confirmed": true,
+   "truth": "fit on train only",
+   "observed": "fit_transform on full dataframe (code inspection, feature_engineering_tool.py:226,234,241)",
+   "evidence": {
+    "scaling_methods_applied": {}
+   }
+  },
+  {
+   "probe": "P13",
+   "failure_category": "false_provenance",
+   "claim": "'missing_values_handled' counts cells but carries no indicator/provenance; downstream cannot distinguish imputed from observed",
+   "confirmed": true,
+   "truth": "imputation flag preserved",
+   "observed": {
+    "columns": [
+     "a",
+     "b"
+    ]
+   },
+   "evidence": {
+    "columns_out": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "probe": "P14",
+   "failure_category": "incorrect_filtering",
+   "claim": "Constant columns dropped silently (e.g., a post-filter single-class target)",
+   "confirmed": true,
+   "truth": "status retained for provenance",
+   "observed": {
+    "columns": [
+     "w"
+    ]
+   },
+   "evidence": [
+    "status (constant)",
+    "v (unique/ID)"
+   ]
+  }
+ ]
+}

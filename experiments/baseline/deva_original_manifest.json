@@ -1,0 +1,28 @@
+{
+ "created_utc": "2026-11-14T07:08:27.280111Z",
+ "note": "SHA-256 of original DEVA before any experiment; original is never modified",
+ "files": {
+  "deva_ai/.gitignore": "c0903e7ec9a023d57cad55948963dbf9667503a76a6608880602991c9f1e2cc0",
+  "deva_ai/pyproject.toml": "d2c5519997bcb3e50a43d37f73bbfbad80e7d1aa6521aa956bf5498f71b6f0b0",
+  "deva_ai/src/deva_ai/crew.py": "c447b2d1f4f2b5c9c1f7eef938944ad9c12a5008547f1c4ec1632a0b378d31cb",
+  "deva_ai/src/deva_ai/helper.py": "af23e49a470b2a5202733d99f767fda2aa1d3d9876bedd504575c169503e6290",
+  "deva_ai/src/deva_ai/main.py": "1d127e363e56b5cdf27a38978632099979c7d578a3e3c56252b0772c08fad335",
+  "deva_ai/src/deva_ai/sqlite_patch.py": "d87b966ae7ca728675ab9d993b21cb39ab51f0a997def3b7e74dea504c2990e1",
+  "deva_ai/src/deva_ai/utils.py": "a2896cb8d6d96c9d162efd08933df48085590f2cb0efd52d64a1b585f24a4e23",
+  "deva_ai/src/deva_ai/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "deva_ai/src/deva_ai/config/agents.yaml": "614a0173e7708f0ba21eca53c57bf92671cf1d6206b6a48bf54eebc997871062",
+  "deva_ai/src/deva_ai/config/tasks.yaml": "3f9a7af1f44ba039fe243675f58060aa2aba718eebc1026ac91fca3de7b555fa",
+  "deva_ai/src/deva_ai/images/logo1.png": "518c7300e00622719c5d7fa0b9ee52be671e1378b8e272d92de00346f46431bd",
+  "deva_ai/src/deva_ai/streamlit_components/AI_Insights.py": "57e3df2413f857b1ce8fe1d65c2ce04a880bed42fa3c795a2b8f1a92b8bd2b73",
+  "deva_ai/src/deva_ai/streamlit_components/data_ingestion_output.py": "5edbd795f025c187b32e05587e1fc5b6cb5f9bd3afe7a9126647bec948015455",
+  "deva_ai/src/deva_ai/streamlit_components/data_preprocessing_output.py": "e37efd371b8191fefba98360ed80617a06a76788aaa7ea813ec7f49a5e531d38",
+  "deva_ai/src/deva_ai/streamlit_components/feature_engineering_output.py": "5f511f02514d60336014aaa4544bdd0e049853f0c6a4a5ab2acb95d25fb4d609",
+  "deva_ai/src/deva_ai/streamlit_components/insight_generation_output.py": "1c6b4d434e21bccc823f2781e7e061cf96a68840b3e5ce163b6157ede4cfc779",
+  "deva_ai/src/deva_ai/tools/data_preprocessing_tool.py": "d853fb7baa8421d4a2a7e409f255057d1cdbbf98be0eca8fab0993afa1468dd0",
+  "deva_ai/src/deva_ai/tools/feature_engineering_tool.py": "9b1f060e0264d0760e248604b542e7535c0f1eea4d27f40aa2bd62770915b81b",
+  "deva_ai/src/deva_ai/tools/file_handling_tool.py": "f78b93f8534245d6d45d4bab59e9cb8213ae7a7c44628ff213f6125137aa1630",
+  "deva_ai/src/deva_ai/tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "requirements.txt": "1ebdf486d6b8249cbc5e10221e3c7cc3dc947307b0e15acdb53ca827d4a453ba",
+  "README.md": "089a1e59072400a59e051dc084867a0ac97f05b59c5afc910e4d445a8e10cb74"
+ }
+}

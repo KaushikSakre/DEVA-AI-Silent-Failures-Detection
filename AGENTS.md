@@ -1,0 +1,173 @@
+# AGENTS.md — start here
+
+Handover notes for any AI agent working in this repository. Last updated 2026-12-11.
+
+## 0. Required reading and record keeping
+
+**Every AI agent working in this repository must do this.**
+
+Before working, read:
+1. this file
+2. [CHECKLIST.md](docs/CHECKLIST.md): what is done and what is next
+3. [decisions.md](docs/decisions.md): choices already made, and why
+4. the record in [implementation/](docs/implementation/) for the part you are touching
+
+[PLAN.md](docs/PLAN.md) explains the whole project; [literature.md](docs/literature.md) covers the papers.
+
+Before finishing:
+1. update that implementation record: what was done, why, which files, how to check it, results, what is still open
+2. tick the checklist and add a line to its log
+3. add any new choice to `decisions.md`
+
+**A task is not done until its record says what was done and why.**
+
+| Record | Part |
+|---|---|
+| `01-deva-analysis.md` | DEVA analysis and baseline |
+| `02-datasets.md` | Datasets and preprocessing |
+| `03-evaluation.md` | Scorers and metrics |
+| `04-corruption-detection.md` | AutoVal reproduction and our signals |
+| `05-analyst-agent.md` | Question-answering agent |
+| `06-failure-taxonomy.md` | Failure collection and labels |
+| `07-operators-and-checks.md` | Typed operators and validation |
+| `08-trust-and-breaker.md` | Trust signal and circuit breaker |
+| `09-experiments.md` | Experiment runs |
+| `10-app-integration.md` | App changes and write-up |
+
+## 1. What the project is
+
+Group "Beyond Tokens". Research title:
+
+> Real-Time Detection of Fail-Plausible Silent Errors Using Evidence-Preserving Typed Operators and Entropy-Driven Circuit Breaking in Autonomous Agentic Data Analytics Pipelines
+
+A **silent (fail-plausible) error** is a run that finishes without any exception and returns a believable but wrong result.
+
+The starting system is **DEVA** (`deva_ai/`): a Streamlit app with a three-agent CrewAI pipeline (ingestion → preprocessing → feature engineering) followed by an insights page. The LLM computes nothing; pandas/scikit-learn tools do all transforms. DEVA handles one table, has no question-answering interface, no labels and no evaluation code.
+
+The project's contribution (typed operators, validation checks, entropy-based trust signal, circuit breaker) is **not built yet**.
+
+## 2. Current state
+
+| Area | State |
+|---|---|
+| DEVA reverse-engineering | Done: `reports/deva_architecture.md`, `deva_dataflow.md`, `deva_failure_surface.md` |
+| Deterministic defect probes | Done: 12 defects reproduced by running the unmodified tools, 2 more established by code reading, 1 hypothesis (P10b) not reproduced. Synthetic inputs, **not** a failure rate |
+| Dataset verification | Done: `reports/dataset_verification.csv` |
+| Preprocessing (Assignment 3) | Run for 9 datasets; document written (`coursework/BeyondTokens_Assignment3_Final.docx`) |
+| Assignment 3 | **Submitted** (reported by the user on 2026-12-11). The local ZIP copy was deleted earlier |
+| Live DEVA / any LLM run | Never done: no API key, `crewai`, `openai`, `streamlit` not installed |
+| Evaluation harness, runtime, experiments | Not started |
+
+No model score of our own exists. Every performance number in the documents is quoted from a paper.
+
+## 3. Rules
+
+These were stated by the user. Follow them.
+
+1. Never fabricate downloads, licences, labels or baseline scores.
+2. If a key, GPU or dataset is unavailable, say so. Do not present an experiment as run.
+3. Do not blindly remove duplicates, outliers, rare events, corrupted rows or failure traces.
+4. Fit preprocessing on training data only; split before scaling.
+5. Keep **natural** failures (Mode A) and **injected** failures (Mode B) separate in data and in reporting.
+6. Keep raw data unchanged.
+7. The final six datasets are decided: KramaBench, DABStep, DA-Code, InfiAgent-DABench, AutoVal Flights, AutoVal FBPosts.
+8. Write documents for the team in plain, easy language. The user asked for the style of `coursework/BeyondTokens_Assignment3_Dataset_Selection.docx`.
+
+Working practice (follows from the above):
+
+- Do not edit `deva_ai/` until a live baseline has been captured (phase 1). New code goes in new folders. Hashes of the original files are in `experiments/baseline/`.
+- Do not tune anything on a test split.
+
+## 4. Project structure
+
+```
+DEVA-main/
+├── README.md                 project overview
+├── AGENTS.md                 rules and handover notes for AI agents
+├── requirements.txt
+├── .devcontainer/            container setup for the app
+├── deva_ai/src/deva_ai/      the original DEVA application
+│   ├── main.py               Streamlit app
+│   ├── crew.py               the three CrewAI agents and tasks
+│   ├── config/               agent and task prompts
+│   ├── tools/                data reading, cleaning, feature engineering
+│   └── streamlit_components/ result and insight pages
+├── preprocessing/            common.py, one prep_<dataset>.py each, run_all.py
+├── notebooks/                notebook that runs the preprocessing
+├── experiments/              deva_probe.py, baseline/ (hashes), logs/
+├── reports/                  DEVA analysis, dataset verification
+├── docs/
+│   ├── PLAN.md               end-to-end plan
+│   ├── CHECKLIST.md          done and next
+│   ├── decisions.md          choices and reasons
+│   ├── literature.md         papers we build on
+│   └── implementation/       01-10, one record per part
+│
+│   Local only, not committed:
+├── raw/                      downloaded datasets
+├── processed/                preprocessed outputs
+└── coursework/               assignment documents
+```
+
+Planned, not created yet: `evaluation/` (scorers and metrics), `agent/` (question-answering agent), `runtime/` (typed operators, checks, trust monitor, circuit breaker).
+
+`processed/` currently holds data files for KramaBench, DA-Code, DABStep, DABStep_payments, InfiAgent-DABench, AutoVal_Flights, AutoVal_FBPosts. For AutoVal_DrugReviews, UCI_OnlineRetail and MAST_Data only the JSON and log remain.
+
+`raw/`, `processed/` and `coursework/` are ignored by git, so a fresh clone will not have them. On 2026-12-11 the folder was **not yet a git repository**; the user is creating one. Until files are committed, deletions are permanent.
+
+## 5. Environment (Windows 11, Python 3.13)
+
+pandas 2.3.3, numpy 2.5.3, scikit-learn 1.9.1, scipy and python-docx available.
+
+- Run scripts like this (PowerShell):
+  ```powershell
+  $env:PYTHONUTF8='1'; $env:PYTHONPATH='preprocessing'
+  python preprocessing\prep_kramabench.py
+  ```
+- A Windows Application Control policy blocks some DLLs (pyarrow `_compute`, some scikit-learn modules). `common.py` works around pyarrow and implements its own group split. **Do not try to bypass the policy**; work around it in code or run on another machine.
+- Windows Python does not understand `/d/...` paths.
+- `deva_probe.py` is run with `python -P`.
+- `prep_autoval_flights.py` takes about 34 minutes.
+
+### Scripts that overwrite things
+
+| Script | Overwrites | Note |
+|---|---|---|
+| `coursework/build_report_final.py` | `coursework/BeyondTokens_Assignment3_Final.docx` | Any hand edits in Word are lost. Fails if Word has the file open |
+| `make_verification.py` | `reports/dataset_verification.csv` | The raw ZIPs are deleted, so their hashes would drop out of the CSV |
+| `prep_*.py` | that dataset's `processed/` folder | JSON reports will no longer list the raw ZIP hashes (see `reports/raw_zip_sha256.txt`) |
+
+## 6. Things that are easy to get wrong
+
+| Topic | Fact |
+|---|---|
+| DA-Code citation | DA-Code is arXiv:2410.07331. arXiv:2609.32528 is RADAR, not DA-Code |
+| DABStep size | The context folder is about 24 MB. The "5.92 GB" in the selection document is probably the whole repository (unverified) |
+| DABStep labels | Only 10 dev answers are public. The 444 other tasks in our split have no local ground truth. 4 of the 10 dev ids are not in `all.jsonl` |
+| DA-Code data | Task configs and gold outputs are downloaded. The **source data needed to execute tasks is not** |
+| KramaBench data | Only part of the data lake is downloaded. 104 tasks, 631 sub-tasks observed (the selection document says 633). One sub-task id is duplicated |
+| AutoVal Flights | We have 776,067 source-level rows; the paper reports 147,640. **Unresolved.** Do not compare scores until it is explained |
+| Pathak trajectory datasets | Not publicly released. MAST-Data is the replacement |
+| MAST labels | Produced by an LLM judge. 4 traces are unannotated; 90 keys repeat |
+| NYC Airbnb | The CSV is not in the project, although the selection document says it is |
+| Paper PDFs | The selection document mentions local copies; there are none. Use the links |
+| Licences | Unconfirmed for KramaBench, AutoVal Flights and Drug Reviews. Do not redistribute them |
+| Liu 2026 (entropy principle) | arXiv:2606.08162 has **not** been read or checked by any agent here. Read it before implementing a "Trust Margin" |
+
+## 7. Base papers and published numbers
+
+Checked against the papers on 2026-11-14.
+
+| Paper | Dataset | Published result |
+|---|---|---|
+| RADAR, arXiv:2609.32528 | KramaBench | 0.723 full / 0.747 gold sources (best baseline 0.532 / 0.580) |
+| RADAR | DA-Code | 52.9 (DS-STAR 46.4) |
+| RADAR | DABStep | 52.4; Easy 80.6, Hard 47.1 (DS-STAR 32.9, Hard 22.8) |
+| Data Interpreter, arXiv:2402.18679 | InfiAgent-DABench | 94.9% (from 75.9%) |
+| AutoVal, EDBT 2021 | Flights, FBPosts | ROC AUC 95% (hand-tuned Deequ: 100% / 92%) |
+
+RADAR's setting: DeepSeek-V4-Flash (Preview), temperature 0, 25 decision rounds.
+
+## 8. Keeping this file current
+
+Follow section 0. Also update sections 2 and 6 here if the state changed. Record only what you verified.
