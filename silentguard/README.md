@@ -2,7 +2,7 @@
 
 This folder is the project's own work. `deva_ai/` is the starting system we compare against.
 
-**Status: not built yet.** The folders below describe what will go in them.
+**Status:** the core of `evaluation/` is built and tested; the other folders only describe what will go in them.
 
 ```
 question + data → agent → typed operator → checks → trust monitor → circuit breaker → answer or "cannot answer"
