@@ -87,12 +87,19 @@ DEVA-main/
 ├── AGENTS.md                 rules and handover notes for AI agents
 ├── requirements.txt
 ├── .devcontainer/            container setup for the app
-├── deva_ai/src/deva_ai/      the original DEVA application
+├── deva_ai/src/deva_ai/      STARTING SYSTEM: the original DEVA application
 │   ├── main.py               Streamlit app
 │   ├── crew.py               the three CrewAI agents and tasks
 │   ├── config/               agent and task prompts
 │   ├── tools/                data reading, cleaning, feature engineering
 │   └── streamlit_components/ result and insight pages
+├── silentguard/              OUR PROJECT: silent-error detection (not built yet)
+│   ├── agent/                answers questions over data files
+│   ├── operators/            typed operators and evidence log
+│   ├── checks/               validation checks
+│   ├── monitor/              entropy / trust signal
+│   ├── breaker/              stop, repair or refuse
+│   └── evaluation/           scorers, metrics, corruption detection
 ├── preprocessing/            common.py, one prep_<dataset>.py each, run_all.py
 ├── notebooks/                notebook that runs the preprocessing
 ├── experiments/              deva_probe.py, baseline/ (hashes), logs/
@@ -109,8 +116,6 @@ DEVA-main/
 ├── processed/                preprocessed outputs
 └── coursework/               assignment documents
 ```
-
-Planned, not created yet: `evaluation/` (scorers and metrics), `agent/` (question-answering agent), `runtime/` (typed operators, checks, trust monitor, circuit breaker).
 
 `processed/` currently holds data files for KramaBench, DA-Code, DABStep, DABStep_payments, InfiAgent-DABench, AutoVal_Flights, AutoVal_FBPosts. For AutoVal_DrugReviews, UCI_OnlineRetail and MAST_Data only the JSON and log remain.
 
