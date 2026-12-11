@@ -50,3 +50,12 @@ S. Hong et al., "Data Interpreter: An LLM Agent for Data Science," arXiv:2402.18
 ## The gap we claim
 
 RADAR checks each operation against evidence but, as the selection document reads it, does not track degradation across the whole run or stop the run when it builds up. That is the opening for the trust signal and circuit breaker. **Before writing this as a contribution**, confirm it against the RADAR text and search for newer work.
+
+## Evaluation method sources
+
+Practitioner sources are listed in [evaluation-design.md](evaluation-design.md). One research paper bears on our results:
+
+T. Jin, Y. Choi, Y. Zhu and D. Kang, "Pervasive Annotation Errors Break Text-to-SQL Benchmarks and Leaderboards," arXiv:2601.08778, 2026. Code and corrected data: <https://github.com/uiuc-kang-lab/text_to_sql_benchmarks> (not opened by us).
+
+- **Finding (read in part):** annotation error rates of 52.8% (BIRD Mini-Dev) and 62.8% (Spider 2.0-Snow); after correcting a 100-example sample, 16 agents' scores changed by -7% to +31% (relative) and ranks moved by up to 9 places.
+- **Use:** motivates auditing answer keys before calling a run a silent error, and supports the case that believable wrong results pass unnoticed.
