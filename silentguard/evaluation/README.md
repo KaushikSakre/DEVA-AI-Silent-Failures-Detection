@@ -1,6 +1,6 @@
 # Evaluation
 
-**Status: not built yet.**
+**Status: core built** — record types, the InfiAgent-DABench adapter and scorer, and the measures. Test with `python -m unittest discover -s tests -t .`
 
 Official benchmark scorers, silent-error and detector metrics, AutoVal-style corruption detection, and the natural and injected failure sets.
 
