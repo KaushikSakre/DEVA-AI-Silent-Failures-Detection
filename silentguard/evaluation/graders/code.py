@@ -1,6 +1,7 @@
 """Code scorers. They call the benchmarks' own scoring code, unchanged."""
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import sys
 import types
@@ -52,3 +53,35 @@ def grade_dabench(trial: TrialRecord, gold: list) -> Grade:
     wrong = [name for name, ok in correct.items() if not ok]
     return grade("fail" if wrong else "pass", sum(correct.values()) / len(correct),
                  "wrong: " + ", ".join(wrong) if wrong else "")
+
+
+def _same_list(response, label: str) -> bool:
+    """Compare comma-separated lists item by item, so that 9.00 matches 9.0."""
+    if response is None or "," not in label:
+        return False
+    given, wanted = response.split(","), label.split(",")
+    is_equal = _official_dabench().is_equal
+    return len(given) == len(wanted) and all(is_equal(g.strip(), w.strip()) for g, w in zip(given, wanted))
+
+
+def grade_dabench_numeric(trial: TrialRecord, gold: list) -> Grade:
+    """Our second score, reported beside the official one and never instead of it.
+
+    Same rules, except that numbers inside lists are compared as numbers.
+    """
+    official = grade_dabench(trial, gold)
+    if official.result == "pass" or not trial.delivered or not trial.answer:
+        return dataclasses.replace(official, grader="dabench-numeric")
+    script = _official_dabench()
+    given = dict(zip(*script.extract_format(trial.answer)))
+    wrong = [name for name, value in dict(gold).items()
+             if not (script.is_equal(given.get(name), value) or _same_list(given.get(name), value))]
+    return dataclasses.replace(official, grader="dabench-numeric", result="fail" if wrong else "pass",
+                               score=1 - len(wrong) / len(dict(gold)),
+                               detail="wrong: " + ", ".join(wrong) if wrong else "")
+
+
+def unchecked_values(answer: str | None, gold: list) -> list:
+    """Names the agent answered that the answer key does not contain, so no scorer checks them."""
+    names, _ = _official_dabench().extract_format(answer or "")
+    return [name for name in names if name not in dict(gold)]
