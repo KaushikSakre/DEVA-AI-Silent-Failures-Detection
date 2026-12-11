@@ -19,3 +19,4 @@ One row per choice that affects later work. Add new rows at the bottom. To chang
 | D13 | 2026-12-11 | Proposed, for team approval: grade with code, then people, then a checked AI judge; record traces locally; at least 3 repeats; AI judges as comparison baselines | From the four evaluation videos; see `evaluation-design.md` |
 | D14 | 2026-12-11 | Proposed, for team approval: pass/fail labels; report pass^3; audit answer keys; monitor rests on rule-based checks | From the evals FAQ, Anthropic's article and arXiv:2601.08778 |
 | D15 | 2026-12-11 | Proposed, for team approval: add a grounded-numbers baseline (B0); checks may answer not applicable | A cheap check that needs no correct answer, and shows what checking only the answer misses |
+| D16 | 2026-12-11 | Proposed, for team approval: the runtime never sees answer keys; checks are replayable functions of saved records | Keeps detector results meaningful and cheap to re-score |
