@@ -13,6 +13,27 @@ MARKER = "@@RESULT@@"  # same as in sandbox.py
 LIMIT = 4000
 
 
+def count_conversions(log: list) -> None:
+    """Wrap pandas' converters to note how many values each call turned into nothing."""
+    def wrap(name):
+        original = getattr(pd, name)
+
+        def converter(values, *args, **kwargs):
+            result = original(values, *args, **kwargs)
+            if isinstance(values, (pd.Series, pd.Index, np.ndarray, list)):
+                present = pd.Series(values).notna().to_numpy()
+                lost = int((present & pd.Series(result).isna().to_numpy()).sum())
+                column = getattr(values, "name", None)
+                log.append({"function": "pd." + name, "column": None if column is None else str(column),
+                            "values": int(present.sum()), "lost": lost})
+            return result
+
+        setattr(pd, name, converter)
+
+    for name in ("to_datetime", "to_numeric", "to_timedelta"):
+        wrap(name)
+
+
 def main() -> None:
     code = sys.stdin.read()
     try:
@@ -20,6 +41,8 @@ def main() -> None:
     except UnicodeDecodeError:
         df = pd.read_csv(sys.argv[1], encoding="latin-1")
     report = {"ok": True, "error": None, "rows_before": len(df), "columns_before": len(df.columns)}
+    report["conversions"] = []
+    count_conversions(report["conversions"])
     scope = {"df": df, "pd": pd, "np": np}
     printed = io.StringIO()
     try:
