@@ -80,6 +80,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] Fix thresholds on development data only
 
 ## Phase 8 — Experiments
+- [x] Draft the [two-week DEVA paper plan](two-week-paper-plan.md)
 - [x] **(key)** Pilot on a small task sample (20 DABench tasks, about 2,000 tokens each)
 - [ ] **(team)** Fill in verdicts for the 9 failures in `experiments/runs/pilot-a0/review.md`
 - [x] Batch 2: 50 tasks (41/50 official; 1 clear agent error found)
@@ -113,3 +114,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Batch 2: 50 tasks run; first verified natural silent error (dabench-450) |
 | 2026-12-11 | First checks: DEVA defects flagged; DEVA emptied one real table; replay caught dabench-450 with 2 false alarms |
 | 2026-12-11 | Added the DABStep scorer, confusion matrix and ROC AUC; live DEVA app moved to the last step |
+| 2026-12-15 | Planned the DEVA study and checked split sizes and pilot record counts. Experiment runs remain open. |
