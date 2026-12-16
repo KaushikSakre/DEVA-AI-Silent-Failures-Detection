@@ -27,6 +27,7 @@ It overwrites the results file.
 These are synthetic probes. They are not a failure rate.
 
 ## Still open
+- Evidence check on 2026-12-16 for the class appendix confirmed why the raw positive count differs from the 12 reproductions. Inspect P12 and P13 in experiments/deva_probe.py. P12 uses a fixed True and P13 tests one flag name. The broader findings rely on source review. P10b reported the correct shape. No probe log was overwritten.
 - No live run with a language model (no key, packages not installed).
 - LLM-side risks (misreported results, wrong paths, ignored errors) are untested.
 - The manifest includes files such as `README.md` that were changed on 2026-12-11; the `deva_ai/` hashes are the ones that matter.
