@@ -94,6 +94,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Capture actual console commands and outputs for the class PDF
 - [x] Verify all training table warnings and capture the original preprocessing success message
 - [x] Include the preliminary review of all nine pilot misses in the terminal appendix
+- [x] Separate reproduced DEVA defects, code findings and untested risks in the terminal appendix
 - [ ] Evidence log and breaker status in the Streamlit app
 - [ ] Reproduction instructions, tested by a second person
 - [ ] Final report or paper
@@ -125,3 +126,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-16 | Replaced formatted excerpts in the preferred draft with four Windows console captures. Reproduced six-column loss and passed 14 DEVA checks. |
 | 2026-12-16 | Rechecked 30 training tables and added the 29 warnings and file-level success message to page 4. |
 | 2026-12-16 | Matched all nine official misses to the preliminary review and captured the terminal breakdown for page 5. |
+| 2026-12-16 | Checked all 15 probe IDs against the report and added two terminal captures to page 6. |
