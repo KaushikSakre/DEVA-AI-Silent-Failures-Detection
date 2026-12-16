@@ -90,6 +90,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 
 ## Phase 9 — Integration and write-up
 - [x] Prepare a one-page class progress draft from saved results
+- [x] Add screenshots of saved evidence and verify the date loss on question 450
 - [ ] Evidence log and breaker status in the Streamlit app
 - [ ] Reproduction instructions, tested by a second person
 - [ ] Final report or paper
@@ -117,3 +118,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-11 | Added the DABStep scorer, confusion matrix and ROC AUC; live DEVA app moved to the last step |
 | 2026-12-15 | Planned the DEVA study and checked split sizes and pilot record counts. Experiment runs remain open. |
 | 2026-12-16 | Prepared class evidence as a local PDF and PNG using the pilot and DEVA tool records. |
+| 2026-12-16 | Added a three-page evidence appendix and reproduced the loss of 5,280 dates. |
