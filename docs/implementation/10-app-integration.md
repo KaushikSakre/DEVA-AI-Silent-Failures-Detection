@@ -27,6 +27,10 @@ Checked the rendered page, 41/50 passes in pilot-a0/summary.json, question 450 i
 - Submission deadlines are not recorded
 
 ## Terminal evidence, 2026-12-16
+The full class copy is coursework/BeyondTokens_Complete_Evidence.pdf. Pages 7–15 add 18 Windows console captures covering the suite, planning files, preprocessing, hashes, graders, records, agent, replay, metrics and checks. The original 28 screenshots are in coursework/BeyondTokens_Terminal_Screenshots.zip. Verified the page renders, image count and ZIP integrity.
+
+Run python -m unittest discover -s tests -t . to check all 60 tests. The local coursework.terminal_evidence.inventory and coursework.terminal_evidence.audit_scores modules verified 20 baseline hashes and all 50 saved official grades. Both scorers accepted their reference answers and rejected the wrong controls (257 DABench and 10 DABStep). The original preprocessing log and pilot were reused. The live app, monitor and breaker remain open.
+
 The six-page coursework/BeyondTokens_Progress_DEVA_Evidence.pdf adds two terminal captures to separate reproduced defects from review findings. Run probe_review.py and other_risks.py under coursework/terminal_evidence from the repository root to display summaries of the saved probe log and failure surface. Verified page 6 and ten embedded captures. The live application remains untested.
 
 Use coursework/BeyondTokens_Progress_Terminal_Review.pdf for the five-page version. Page 5 shows the terminal output of python coursework/terminal_evidence/review_misses.py matching all nine failed IDs in pilot-a0/grades.jsonl to record 05. The preliminary review assigns one primary agent error, six key or scorer issues and two question issues. Task 743 also has a separate file claim. Verified the rendered page and eight captures. Team review remains open.
