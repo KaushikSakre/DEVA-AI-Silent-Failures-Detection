@@ -27,6 +27,8 @@ Checked the rendered page, 41/50 passes in pilot-a0/summary.json, question 450 i
 - Submission deadlines are not recorded
 
 ## Terminal evidence, 2026-12-16
+The six-page coursework/BeyondTokens_Progress_DEVA_Evidence.pdf adds two terminal captures to separate reproduced defects from review findings. Run probe_review.py and other_risks.py under coursework/terminal_evidence from the repository root to display summaries of the saved probe log and failure surface. Verified page 6 and ten embedded captures. The live application remains untested.
+
 Use coursework/BeyondTokens_Progress_Terminal_Review.pdf for the five-page version. Page 5 shows the terminal output of python coursework/terminal_evidence/review_misses.py matching all nine failed IDs in pilot-a0/grades.jsonl to record 05. The preliminary review assigns one primary agent error, six key or scorer issues and two question issues. Task 743 also has a separate file claim. Verified the rendered page and eight captures. Team review remains open.
 
 The updated class copy is coursework/BeyondTokens_Progress_Terminal_Final.pdf. Page 4 adds two console views of the training table results and the actual preprocessing response. Checked the render and seven embedded captures. The earlier three-page version is retained.
