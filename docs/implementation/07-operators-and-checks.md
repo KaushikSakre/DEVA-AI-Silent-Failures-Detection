@@ -56,6 +56,9 @@ The 30th table (`DES=+2006261.csv`, 329 rows x 6 columns): preprocessing removed
 
 Most of the 9 official failures are not agent errors (record 05). **This check was written after seeing dabench-450, so these 50 are development data.** It needs testing on new tasks.
 
+## Recheck for class evidence, 2026-12-16
+Run python -m coursework.terminal_evidence.check_tables locally to repeat both wrapped steps on 30 distinct training files. The saved table_runs.json lists distinct warning rules per file. All 29 completions warned and all category counts matched section 2. With the single argument, the same script calls the original preprocessing tool on a copy of DES=+2006261.csv. The saved tool_response.json reports [329, 6] becoming [329, 0] and “Data preprocessing completed successfully”. Reading that output raises EmptyDataError. These local scripts and logs are under coursework/terminal_evidence. Harm still needs review.
+
 ## Still open
 - Severity or thresholds, so warnings are worth reading
 - Checks for filtering, grouping and joins; the agent has only the conversion check
