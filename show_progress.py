@@ -155,15 +155,25 @@ def build():
 
 
 def live():
+    print("LIVE DEMO  /  Reading the source CSVs. Loading pandas and the DEVA tools...")
     import pandas as pd
+    from silentguard.checks.rules import conversion_losses
     from silentguard.operators.deva import tools
     data = ROOT / 'raw/InfiAgent_DABench/da-dev-tables'
     df = pd.read_csv(data / 'baro_2015.csv')
     df.columns = df.columns.str.strip()
     print('LIVE LOCAL CHECK  /  baro_2015.csv')
+    monthly = {}
     for flag in (True, False):
         dates = pd.to_datetime(df['DATE TIME'], dayfirst=flag, errors='coerce')
-        print(f'dayfirst={flag}: {dates.isna().sum():,} of {len(dates):,} missing')
+        lost = int((df['DATE TIME'].notna() & dates.isna()).sum())
+        check = conversion_losses([dict(function='to_datetime', column='DATE TIME',
+                                        lost=lost, values=len(df))])
+        print(f'dayfirst={flag}: {lost:,} of {len(dates):,} became missing ({lost/len(df):.1%})')
+        print('SilentGuard conversion check:', check.result, check.note)
+        monthly[flag] = df.groupby(dates.dt.month)['WINDSPEED'].mean().round(2)
+    print('Monthly average wind speed, computed now from the input CSV')
+    print(pd.DataFrame({'Day first': monthly[True], 'Month first': monthly[False]}).to_string())
     print('\nLIVE LOCAL CHECK  /  Original DEVA preprocessing tool')
     with tempfile.TemporaryDirectory() as folder:
         src = data / 'DES=+2006261.csv'
@@ -177,6 +187,69 @@ def live():
             print('Reloaded shape:', pd.read_csv(result['preprocessed_file_path']).shape)
         except pd.errors.EmptyDataError as exc:
             print('CSV reload failed:', exc)
+
+
+def all_tables():
+    print('FRESH RUN / DEVA training tables. Loading the original tools...')
+    import pandas as pd
+    from silentguard.evaluation.datasets import dabench
+    from silentguard.operators.deva import preprocess, engineer, through_csv
+    from silentguard.checks.rules import check_step, warnings_of
+
+    files = sorted({Path(task.files[0]) for task in dabench.load_tasks('train')})
+    if not files:
+        raise ValueError('No training tables found')
+    warned = stopped = 0
+    for i, path in enumerate(files, 1):
+        print(f'[{i}/{len(files)}] {path.name}', flush=True)
+        try:
+            try:
+                frame = pd.read_csv(path)
+            except UnicodeDecodeError:
+                frame = pd.read_csv(path, encoding='latin-1')
+            clean, before = preprocess(frame)
+            final, after = engineer(through_csv(clean))
+            alerts = sorted({r.name for step in (before, after) for r in warnings_of(check_step(step))})
+            warned += bool(alerts)
+            print(' ', frame.shape, '->', clean.shape, '->', final.shape,
+                  'WARN ' + ', '.join(alerts) if alerts else 'CLEAR')
+        except Exception as exc:
+            stopped += 1
+            print('  STOP', type(exc).__name__, exc)
+    print(f'Completed: {len(files)-stopped}/{len(files)}   Stopped: {stopped}   Warned: {warned}')
+    print('Warnings describe changes. The effect on each answer needs independent review.')
+
+
+def ask_agent(number):
+    from silentguard.agent.llm import GroqClient, LLMError
+    from silentguard.agent.analyst import solve
+    from silentguard.evaluation.datasets import dabench
+    from silentguard.evaluation.graders.code import grade_dabench
+
+    tasks = {t.task_id: t for t in dabench.load_tasks('train')}
+    task = tasks.get('dabench-' + number)
+    if not task:
+        print('Choose a training question. Examples:', ', '.join(sorted(tasks)[:6]))
+        return
+    print('LIVE GROQ / A0 analyst agent /', task.task_id, Path(task.files[0]).name)
+    print(task.question, flush=True)
+    model = 'openai/gpt-oss-120b'
+    print('Requesting a new answer from', model, flush=True)
+    try:
+        trial, steps = solve(task, GroqClient(model, attempts=2, max_wait=10),
+                             'demo-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
+    except LLMError as exc:
+        raise SystemExit(f'Groq unavailable. Check the key, network and quota. {exc}')
+    for step in steps:
+        print('Step', step.step, 'OK' if step.ok else 'ERROR')
+        print(step.arguments['code'])
+        print(step.arguments['output'] if step.ok else step.error)
+        for check in step.checks:
+            print(check.name, check.result, check.note)
+    print('Answer:', trial.answer if trial.delivered else trial.error)
+    print('Tokens:', trial.tokens, 'Seconds:', trial.seconds)
+    grade = grade_dabench(trial, dabench.load_gold()[task.task_id])
+    print('Official grade:', grade.result, grade.detail)
 
 
 def run_logged(args):
@@ -197,39 +270,55 @@ def run_logged(args):
 
 
 def main():
+    if sys.argv[1:] == ['--tables']:
+        all_tables()
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == '--agent':
+        ask_agent(sys.argv[2])
+        return
     if sys.argv[1:] == ['--live']:
         live()
         return
     if sys.argv[1:] == ['--build']:
         build()
         return
-    try:
-        detailed = build()
-    except (OSError, ValueError, KeyError, StopIteration) as exc:
-        print('Saved evidence unavailable or incomplete:', exc)
-        print('Local pilot records and coursework are excluded from Git.')
-        detailed = []
+    print('BEYOND TOKENS  /  LIVE DEMONSTRATION')
+    print('Choose a run. Only option 3 contacts Groq and uses API quota.')
     while True:
-        print('\n1  Open offline report      2  Show detailed saved logs\n'
-              '3  Run both examples live   4  Run all unit tests\n'
-              '5  Open project folder      0  Exit')
-        choice = input('Choose a number: ').strip()
+        print('\n1  LIVE  Reproduce date loss and DEVA column removal (start here)\n'
+              '2  LIVE  Run the original DEVA tools and checks on all training tables\n'
+              '3  LIVE  Ask the Groq analyst a training question and grade its new answer\n'
+              '4  LIVE  Test both benchmark scorers\n'
+              '5  LIVE  Run the whole unit test suite\n'
+              '6  Open saved evidence report     7  Print saved results\n'
+              '8  Open demo log folder           0  Exit')
+        choice = input('Press Enter for 1 or type a number: ').strip() or '1'
         try:
             if choice == '0':
                 return
-            if choice == '1' and detailed:
-                os.startfile(REPORT)
-            elif choice == '2' and detailed:
-                print('\n'.join(detailed))
-            elif choice in ('1', '2'):
-                print('Saved results unavailable. Try the local checks or tests.')
-            elif choice == '3':
+            if choice == '1':
                 run_logged(['show_progress.py', '--live'])
+            elif choice == '2':
+                run_logged(['show_progress.py', '--tables'])
+            elif choice == '3':
+                print('Sends the question, table preview and tool outputs to Groq. A new answer may differ.')
+                number = input('Training question ID [450], or 0 to go back: ').strip() or '450'
+                if number.isdecimal() and number != '0':
+                    run_logged(['show_progress.py', '--agent', number])
             elif choice == '4':
-                run_logged(['-m', 'unittest', 'discover', '-s', 'tests', '-t', '.', '-v'])
+                run_logged(['-m', 'unittest', '-v', 'tests.test_dabench', 'tests.test_dabstep'])
             elif choice == '5':
-                os.startfile(ROOT)
-        except OSError as exc:
+                run_logged(['-m', 'unittest', 'discover', '-s', 'tests', '-t', '.', '-v'])
+            elif choice == '6':
+                if not REPORT.exists():
+                    build()
+                os.startfile(REPORT)
+            elif choice == '7':
+                print('\n'.join(snapshot()[2]))
+            elif choice == '8':
+                RUNS.mkdir(parents=True, exist_ok=True)
+                os.startfile(RUNS)
+        except (OSError, ValueError, KeyError, StopIteration) as exc:
             print(exc)
 
 
