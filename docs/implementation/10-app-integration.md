@@ -25,3 +25,8 @@ Checked the rendered page, 41/50 passes in pilot-a0/summary.json, question 450 i
 
 ## Still open
 - Submission deadlines are not recorded
+
+## Evidence appendix, 2026-12-16
+Added seven browser screenshots of formatted local records to coursework/BeyondTokens_Progress_with_Screenshots.pdf. Pages 2–4 show the baseline and replay, the final successful step and grade for 450, and the synthetic probe plus written DEVA findings. Checked all rendered pages. The live app remains untested.
+
+To verify the fresh date check, match baro_2015.csv to the input SHA-256 in pilot-a0/steps.jsonl. Strip column name whitespace and parse DATE TIME with pandas.to_datetime and errors='coerce'. On 8,736 rows, dayfirst=True produced 5,280 missing dates and dayfirst=False produced zero. The pilot logs were unchanged.
