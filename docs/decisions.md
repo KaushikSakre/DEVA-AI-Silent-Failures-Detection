@@ -28,3 +28,4 @@ One row per choice that affects later work. Add new rows at the bottom. To chang
 | D22 | 2026-12-11 | Checks are plain code over counts and only warn; no AI judge or extra agents for now | Free, repeatable, and simple enough to explain; stopping needs severity levels first |
 | D23 | 2026-12-11 | Work through the plan in order; run the live DEVA app last (user) | Measure and build first; the app run needs extra installation |
 | D24 | 2026-12-15 | Proposed for the two-week paper only, evaluate DEVA transformations with independent downstream calculations and compare alert policies on identical traces | DEVA has no question interface. This separates harmful changes from routine warnings and keeps A0 results separate. |
+| D25 | 2026-12-16 | Keep the class demo offline. Show saved results immediately and store fresh checks in separate timestamped logs | The team can present without API access and distinguish historical pilot evidence from a local rerun. |
