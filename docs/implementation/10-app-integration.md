@@ -18,6 +18,16 @@ Lets a user see why a result was stopped or flagged, and lets others reproduce t
 A teammate regenerates one result table from a clean setup.
 
 ## What was done
+### Offline class demo, 2026-12-16
+Double-click `Show DEVA.cmd` at the project root. It runs `show_progress.py`, prints the saved pilot summary and offers a menu. Option 1 opens the browser report, 2 prints the saved review and detailed logs, 3 repeats the date conversion and the original preprocessing step on a temporary copy, 4 runs the unit suite and 5 opens the project folder. Enter 0 to exit. No API key is needed.
+
+Open `coursework/Open DEVA Results.html` directly for an offline presentation, or `coursework/DEVA Results.txt` for the plain log. The HTML embeds 28 terminal captures. Only the underlying file links require the project layout. Options 3 and 4 save new timestamped text files under `coursework/demo_logs/`. Those checks do not update the historical results.
+
+To rebuild, run `python show_progress.py --build`. The template is `docs/demo-template.html`. Inputs include local pilot-a0 records, the saved date check, table runs, DEVA tool response, screenshots, record 05 and the probe log. The ignored coursework and run records are absent in a fresh clone. Live examples require the local DABench tables and Python dependencies.
+
+Checked the HTML in Edge and verified the seven file links. The Windows launcher reproduced 5,280 missing dates versus zero and a successful tool message with zero columns. The original CSV stayed untouched. Live app evaluation is still open.
+
+### Earlier drafts
 2026-12-16. Prepared local coursework/BeyondTokens_Progress_16Dec2026.pdf and its PNG preview for class. The draft separates pilot grades, preliminary review and DEVA tool warnings so readers can check each claim.
 
 ## Results
