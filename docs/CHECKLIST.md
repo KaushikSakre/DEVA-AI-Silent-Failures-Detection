@@ -92,6 +92,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Prepare a one-page class progress draft from saved results
 - [x] Add screenshots of saved evidence and verify the date loss on question 450
 - [x] Capture actual console commands and outputs for the class PDF
+- [x] Verify all training table warnings and capture the original preprocessing success message
 - [ ] Evidence log and breaker status in the Streamlit app
 - [ ] Reproduction instructions, tested by a second person
 - [ ] Final report or paper
@@ -121,3 +122,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-16 | Prepared class evidence as a local PDF and PNG using the pilot and DEVA tool records. |
 | 2026-12-16 | Added a three-page evidence appendix and reproduced the loss of 5,280 dates. |
 | 2026-12-16 | Replaced formatted excerpts in the preferred draft with four Windows console captures. Reproduced six-column loss and passed 14 DEVA checks. |
+| 2026-12-16 | Rechecked 30 training tables and added the 29 warnings and file-level success message to page 4. |
