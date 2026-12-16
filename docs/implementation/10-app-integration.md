@@ -27,7 +27,9 @@ Checked the rendered page, 41/50 passes in pilot-a0/summary.json, question 450 i
 - Submission deadlines are not recorded
 
 ## Terminal evidence, 2026-12-16
-The preferred class copy is coursework/BeyondTokens_Progress_Terminal.pdf. Pages 2 and 3 use four direct Windows console screenshots so reviewers can see the commands and outputs. The commands read existing pilot summaries and records, rerun the date check and call preprocess on DES=+2006261.csv. The table changed from (329, 6) to (329, 0). All 14 tests passed with python -m unittest tests.test_deva_checks. Verified both rendered pages. The pilot and live app were not run for these captures.
+The updated class copy is coursework/BeyondTokens_Progress_Terminal_Final.pdf. Page 4 adds two console views of the training table results and the actual preprocessing response. Checked the render and seven embedded captures. The earlier three-page version is retained.
+
+Pages 2 and 3 use four direct Windows console screenshots so reviewers can see the commands and outputs. The commands read existing pilot summaries and records, rerun the date check and call preprocess on DES=+2006261.csv. The table changed from (329, 6) to (329, 0). All 14 tests passed with python -m unittest tests.test_deva_checks. Verified both rendered pages. The pilot and live app were not run for these captures.
 
 ## Evidence appendix, 2026-12-16
 Added seven browser screenshots of formatted local records to coursework/BeyondTokens_Progress_with_Screenshots.pdf. Pages 2–4 show the baseline and replay, the final successful step and grade for 450, and the synthetic probe plus written DEVA findings. Checked all rendered pages. The live app remains untested.
