@@ -1,6 +1,6 @@
 # AGENTS.md — start here
 
-Handover notes for any AI agent working in this repository. Last updated 2026-12-11.
+Handover notes for any AI agent working in this repository. Last updated 2026-12-17.
 
 ## 0. Required reading and record keeping
 
@@ -59,6 +59,7 @@ The project's contribution (typed operators, validation checks, entropy-based tr
 | Evaluation harness | Core built: records, InfiAgent-DABench scorer, measures. Test: `python -m unittest discover -s tests -t .` |
 | Agent | Plain agent (A0) and runner built; 50-task DABench pilot (records 05, 06) |
 | Checks | First version: DEVA steps and lost conversions (record 07) |
+| DEVA tool-level evaluation | `silentguard/deva_eval/` built: stage, tracer, harness, oracle v0 (unaudited). First pass on 40 base tables done (record 09). Injector, detector, breaker, metrics not built |
 | Monitor, breaker, full experiments | Not started |
 | Model providers | Groq and/or Gemini (user, 2026-12-11). Groq key is in `.env` (name `groq_api`); no Gemini key |
 
