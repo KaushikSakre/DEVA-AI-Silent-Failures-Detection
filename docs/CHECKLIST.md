@@ -136,3 +136,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-16 | Made the live demonstration the first menu choice. The presenter will run the updated version in class. |
 | 2026-12-17 | Prepared the 13-page presenter guide with live output explanations, questions and final-plan terminology. |
 | 2026-12-17 | Read Final_plan.md and all records. Wrote `docs/presentation-summary.md`: what is done, why, where to look, how to show it, logs. No experiment run. |
+| 2026-12-17 | Checked the presentation numbers against saved files (60 tests, 41/50 pilot, 14/15 probes, 29 WARN + 1 STOP tables, 3 warned answers). All matched. No experiment rerun. |
