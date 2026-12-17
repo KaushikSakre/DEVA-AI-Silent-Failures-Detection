@@ -18,10 +18,14 @@ from pydantic import BaseModel
 
 from silentguard.operators.evidence import observe
 
+# Folder holding DEVA's original tool files (read, never edited).
 TOOLS = Path(__file__).resolve().parents[2] / "deva_ai" / "src" / "deva_ai" / "tools"
+# Names of the CrewAI modules we fake when CrewAI is not installed.
 STAND_INS = ("crewai", "crewai.tools")
 
 
+# Load one DEVA tool class straight from its file.
+# It only needs CrewAI's BaseTool, so a plain pydantic model is used in its place, then removed again.
 def _load(module: str, tool: str):
     saved = {name: sys.modules.get(name) for name in STAND_INS}
     base = types.ModuleType("crewai.tools")
@@ -42,12 +46,14 @@ def _load(module: str, tool: str):
                 sys.modules[name] = previous
 
 
+# Load the two tools once and reuse them.
 @lru_cache(maxsize=None)
 def tools() -> tuple:
     return (_load("data_preprocessing_tool", "DataPreprocessingTool"),
             _load("feature_engineering_tool", "FeatureEngineeringTool"))
 
 
+# Step 1: DEVA's cleaning step.
 def preprocess(table: pd.DataFrame) -> tuple:
     """DEVA's preprocessing. Returns (new table, evidence)."""
     with warnings.catch_warnings():
@@ -56,6 +62,7 @@ def preprocess(table: pd.DataFrame) -> tuple:
     return after, observe(table, after)
 
 
+# Step 2: DEVA's feature engineering step.
 def engineer(table: pd.DataFrame) -> tuple:
     """DEVA's feature engineering. Returns (new table, evidence)."""
     tool = tools()[1]
@@ -66,6 +73,7 @@ def engineer(table: pd.DataFrame) -> tuple:
     return after, observe(table, after)
 
 
+# Save-and-reload through CSV, as DEVA does between its tools.
 def through_csv(table: pd.DataFrame) -> pd.DataFrame:
     """DEVA passes data between its two tools as a CSV file; this does the same in memory."""
     return pd.read_csv(io.StringIO(table.to_csv(index=False)))
