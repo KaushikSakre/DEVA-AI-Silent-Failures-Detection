@@ -11,13 +11,17 @@ from math import comb
 
 from silentguard.evaluation.records import Grade, TrialRecord
 
+# The five things that can happen to a trial. Right/wrong comes from the grader; warned comes from the checks.
 OUTCOMES = ("success", "false_alarm", "silent_error", "caught_error", "non_delivery")
 
 
+# A trial and its grade share the same (run, task, trial) key.
 def _key(record) -> tuple:
     return (record.run_id, record.task_id, record.trial)
 
 
+# Pair each trial with True/False (was the answer correct?).
+# Refuses to continue if a trial has no grade (or the reverse), so nothing disappears silently.
 def _correctness(trials: list, grades: list) -> list:
     """Pair each trial with whether it was correct. Every trial needs exactly one grade,
     so that nothing drops out of a rate unnoticed."""
@@ -41,6 +45,10 @@ def _correctness(trials: list, grades: list) -> list:
     return paired
 
 
+# Classify one trial:
+# - no answer delivered: non_delivery
+# - correct + warned: false_alarm; correct + not warned: success
+# - wrong + warned: caught_error; wrong + not warned: silent_error (the dangerous one)
 def outcome(trial: TrialRecord, correct: bool) -> str:
     if not trial.delivered:
         return "non_delivery"
@@ -49,10 +57,13 @@ def outcome(trial: TrialRecord, correct: bool) -> str:
     return "caught_error" if trial.warned else "silent_error"
 
 
+# Safe division: None when there is nothing to divide by (never a fake 0).
 def _ratio(top: int, bottom: int):
     return top / bottom if bottom else None
 
 
+# Count the outcomes and compute the main rates:
+# accuracy, silent-error rate, and the warning's precision, recall and true-negative rate.
 def summarize(trials: list, grades: list) -> dict:
     """Counts and rates. Detector precision, recall and true negative rate cover delivered
     trials only, because a stopped trial has no answer to grade."""
@@ -71,6 +82,7 @@ def summarize(trials: list, grades: list) -> dict:
     }
 
 
+# For each task, a list of True/False per trial (right and delivered).
 def _by_task(trials: list, grades: list) -> dict:
     tasks = defaultdict(list)
     for trial, correct in _correctness(trials, grades):
@@ -78,6 +90,7 @@ def _by_task(trials: list, grades: list) -> dict:
     return tasks
 
 
+# pass^k: the share of tasks that were correct in every one of k repeated trials.
 def pass_all_k(trials: list, grades: list, k: int = 3):
     """pass^k: share of tasks correct in all k trials."""
     tasks = _by_task(trials, grades)
@@ -87,6 +100,8 @@ def pass_all_k(trials: list, grades: list, k: int = 3):
     return _ratio(sum(all(results) for results in tasks.values()), len(tasks))
 
 
+# For tasks the breaker stopped: how often was the plain warn-only run actually right?
+# High means the breaker stopped answers that were fine.
 def warn_only_accuracy_on_stopped(stopping_trials: list, warn_only_trials: list, warn_only_grades: list):
     """How often the warning-only configuration was right on the tasks the breaker stopped.
     A high value suggests unjustified stops. Compared by task, since the runs are separate."""
@@ -100,6 +115,8 @@ def warn_only_accuracy_on_stopped(stopping_trials: list, warn_only_trials: list,
     return sum(sum(reference[task]) / len(reference[task]) for task in stopped) / len(stopped)
 
 
+# A 95% range for a rate, found by re-drawing whole tasks many times (a bootstrap).
+# Whole tasks are drawn because repeated trials of one task are not independent.
 def bootstrap_interval(trials: list, grades: list, measure: str, samples: int = 2000,
                        level: float = 0.95, seed: int = 42):
     """Percentile interval for a summarize() rate. Whole tasks are resampled, because repeated
@@ -135,6 +152,7 @@ def bootstrap_interval(trials: list, grades: list, measure: str, samples: int = 
     return (values[int(tail * (len(values) - 1))], values[int(round((1 - tail) * (len(values) - 1)))])
 
 
+# Test: do two configurations differ, on the same tasks? Only tasks where exactly one was right matter.
 def mcnemar_exact(first: dict, second: dict) -> float:
     """Two-sided exact McNemar p-value for paired right/wrong results: {task_id: bool}."""
     if set(first) != set(second):
@@ -147,6 +165,7 @@ def mcnemar_exact(first: dict, second: dict) -> float:
     return min(1.0, 2 * sum(comb(n, i) for i in range(min(only_first, only_second) + 1)) / 2 ** n)
 
 
+# Adjust p-values when several comparisons are made, so luck does not look like a finding.
 def holm(p_values: dict) -> dict:
     """Holm-adjusted p-values for several comparisons."""
     ordered = sorted(p_values, key=p_values.get)
@@ -157,6 +176,7 @@ def holm(p_values: dict) -> dict:
     return adjusted
 
 
+# Count true/false positives and negatives for a yes/no detector, then precision and recall.
 def confusion_matrix(actual: list, flagged: list) -> dict:
     """For a detector with a yes/no answer. actual[i]: item i really is bad; flagged[i]: we said so."""
     if len(actual) != len(flagged):
@@ -168,6 +188,7 @@ def confusion_matrix(actual: list, flagged: list) -> dict:
             "true_negative_rate": _ratio(tn, tn + fp)}
 
 
+# For a detector that gives a score: how often a bad item scores higher than a good one (0.5 = guessing, 1.0 = perfect).
 def roc_auc(actual: list, scores: list):
     """For a detector that gives a score: the chance that a bad item scores above a good one,
     ties counting half. 0.5 is guessing. None unless both bad and good items are present."""
