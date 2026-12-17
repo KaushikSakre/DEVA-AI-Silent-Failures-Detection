@@ -18,6 +18,11 @@ Lets a user see why a result was stopped or flagged, and lets others reproduce t
 A teammate regenerates one result table from a clean setup.
 
 ## What was done
+### Presenter guide, 2026-12-17
+Prepared coursework/DEVA_Presenter_Guide.pdf from local presenter_notes.txt and make_guide.py in coursework. Page 1 links to all eight launcher options. Pages 10–13 explain the user-supplied Final_plan.md, disclosure gap, hypotheses, checks and likely questions. The guide separates earlier evidence from planned results. The six-column response lists the loss, so success alone cannot establish a disclosure gap.
+
+Checked the menu against show_progress.py, inspected the rendered pages and counted 13 pages and 21 internal links. No demonstration or experiment was run. The final plan’s held-out study remains open.
+
 ### Live class demo, 2026-12-16
 Double-click `Show DEVA.cmd` at the project root. It opens the menu in `show_progress.py`. Press Enter for the date comparison and DEVA preprocessing on a temporary copy, 2 for all training tables, 3 for one new Groq A0 answer, 4 for scorer tests or 5 for the suite. Options 6 and 7 show saved evidence, 8 opens the log folder and 0 exits. Option 3 alone uses API quota. It sends the training question, table preview and tool outputs to Groq. The grader loads the key after the agent finishes. A fresh answer may differ from the earlier pilot.
 
