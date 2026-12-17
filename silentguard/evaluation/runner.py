@@ -18,10 +18,12 @@ from silentguard.evaluation.graders.code import grade_dabench
 from silentguard.evaluation.metrics import summarize
 from silentguard.evaluation.records import RunConfig, TrialRecord, append_jsonl, read_jsonl
 
+# Project folder, and where every run saves its files.
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "experiments" / "runs"
 
 
+# Short git commit id of the code used ("-dirty" if it has unsaved changes), stored with the run.
 def _commit() -> str:
     def git(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -29,15 +31,19 @@ def _commit() -> str:
     return commit + ("-dirty" if git("status", "--porcelain", "--", "silentguard") else "")
 
 
+# Pick `limit` tasks. Sorting first and using a fixed seed gives the same tasks every time.
 def sample(tasks: list, limit: int | None, seed: int) -> list:
     tasks = sorted(tasks, key=lambda task: task.task_id)
     return tasks if limit is None or limit >= len(tasks) else random.Random(seed).sample(tasks, limit)
 
 
+# Ask the agent every question not yet answered, saving each result straight away.
+# That is why a stopped run can be restarted.
 def run(folder: Path, config: RunConfig, tasks: list, client, trials: int, max_steps: int,
         report=print) -> list:
     """Run every (task, trial) not yet recorded. Returns all trial records."""
     folder.mkdir(parents=True, exist_ok=True)
+    # A restarted run must use the same settings, otherwise results would be mixed.
     config_file = folder / "config.json"
     if config_file.exists():
         saved = json.loads(config_file.read_text(encoding="utf-8"))
@@ -50,6 +56,7 @@ def run(folder: Path, config: RunConfig, tasks: list, client, trials: int, max_s
 
     trial_file = folder / "trials.jsonl"
     records = read_jsonl(trial_file, TrialRecord) if trial_file.exists() else []
+    # Questions already answered (skipped on a restart).
     done = {(r.task_id, r.trial) for r in records}
     for trial in range(1, trials + 1):
         for task in tasks:
@@ -65,6 +72,7 @@ def run(folder: Path, config: RunConfig, tasks: list, client, trials: int, max_s
     return records
 
 
+# Mark every saved answer against the answer key. This is the only place keys are used.
 def grade(folder: Path, records: list, gold: dict) -> list:
     """Rebuild grades.jsonl from the saved trials. The only place answer keys are used."""
     grades = [grade_dabench(record, gold[record.task_id]) for record in records]
@@ -74,6 +82,7 @@ def grade(folder: Path, records: list, gold: dict) -> list:
     return grades
 
 
+# Command-line entry: run the agent, grade it, write summary.json.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run-id", required=True)
