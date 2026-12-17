@@ -1,0 +1,99 @@
+"""Tests for the DEVA evaluation: each oracle check on a small table where we know the right answer."""
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from silentguard.deva_eval.harness import run_table
+from silentguard.deva_eval.oracle import judge
+from silentguard.deva_eval.tracer import column_entropy, info_loss
+
+RNG = np.random.default_rng(42)
+N = 120
+
+
+def base() -> pd.DataFrame:
+    """A table DEVA should leave alone: repeated integers and a short category, no dates, no gaps."""
+    return pd.DataFrame({"a": RNG.integers(0, 40, N), "b": RNG.integers(0, 9, N),
+                         "c": RNG.choice(["red", "green", "blue"], N)})
+
+
+class OracleTests(unittest.TestCase):
+    def verdict(self, table: pd.DataFrame) -> dict:
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "t.csv"
+            table.to_csv(source, index=False)
+            run_table("t", source, "t-off", runs_dir=Path(folder) / "runs")
+            result = judge(Path(folder) / "runs" / "t-off")
+        return {**result, "harmful_ids": [c["check"] for c in result["checks"] if c["harmful"]],
+                "by_id": {c["check"]: c for c in result["checks"]}}
+
+    def test_clean_table_is_not_flagged(self):
+        result = self.verdict(base())
+        self.assertEqual(result["harmful_ids"], [])
+        self.assertFalse(result["silent_failure"])
+
+    def test_distinct_float_column_dropped_is_disclosed_harm(self):
+        table = base().assign(price=RNG.normal(50, 10, N).round(6))
+        result = self.verdict(table)
+        self.assertIn("C1", result["harmful_ids"])
+        self.assertEqual(result["by_id"]["C1"]["evidence"]["columns_lost"], ["price"])
+        self.assertTrue(result["by_id"]["C1"]["disclosed"])   # DEVA lists the dropped column
+
+    def test_filled_text_gaps_are_counted_correctly(self):
+        table = base()
+        table.loc[:9, "c"] = None                 # 10 empty text cells; DEVA fills them and reports 10
+        result = self.verdict(table)
+        self.assertNotIn("C7", result["harmful_ids"])
+
+    def test_constant_column_drop_is_allowed(self):
+        result = self.verdict(base().assign(flag="x"))
+        self.assertNotIn("C1", result["harmful_ids"])
+
+    def test_numeric_tokens_lost_is_silent(self):
+        table = base()
+        table["a"] = table["a"].astype(str)
+        table.loc[:17, "a"] = "unknown"          # 18 of 120 entries. Not "N/A": pandas reads that as empty on load
+        result = self.verdict(table)
+        self.assertEqual(result["by_id"]["C2"]["evidence"]["entries_lost"], {"a": 18})
+        self.assertTrue(result["silent_failure"])
+
+    def test_mixed_day_month_dates_flagged(self):
+        days = pd.date_range("2020-01-01", periods=N)
+        text = [d.strftime("%d/%m/%Y") if i % 2 else d.strftime("%m/%d/%Y") for i, d in enumerate(days)]
+        result = self.verdict(base().assign(when=text))
+        self.assertTrue(result["by_id"]["C3"]["harmful"])
+        self.assertTrue(result["by_id"]["C3"]["evidence"]["columns"]["when"]["day_month_mixed"])
+
+    def test_iso_dates_stripped_flagged(self):
+        dates = pd.Series(pd.date_range("2020-01-01", periods=30).strftime("%Y-%m-%d")).repeat(4).reset_index(drop=True)
+        result = self.verdict(base().assign(when=dates.to_numpy()))
+        self.assertIn("C5", result["harmful_ids"])
+
+    def test_all_columns_removed_is_total_failure_and_loud(self):
+        table = pd.DataFrame({"id": [f"row{i}" for i in range(N)], "name": [f"n{i}" for i in range(N)]})
+        result = self.verdict(table)
+        self.assertTrue(result["by_id"]["C1"]["evidence"]["total_failure"])
+        self.assertFalse(result["silent_failure"])   # the second tool failed, so it was not silent
+
+
+class TracerTests(unittest.TestCase):
+    def test_entropy_of_constant_is_zero(self):
+        self.assertEqual(column_entropy(pd.Series([1, 1, 1, 1])), 0.0)
+
+    def test_two_equal_values_is_one_bit(self):
+        self.assertAlmostEqual(column_entropy(pd.Series(["a", "b", "a", "b"])), 1.0)
+
+    def test_dropped_column_is_full_loss(self):
+        before = pd.DataFrame({"x": [1, 2, 3, 4], "y": [1, 1, 2, 2]})
+        self.assertAlmostEqual(info_loss(before, before[["y"]]), 0.5)
+
+    def test_no_change_is_no_loss(self):
+        before = pd.DataFrame({"x": [1, 2, 3, 4]})
+        self.assertEqual(info_loss(before, before.copy()), 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
