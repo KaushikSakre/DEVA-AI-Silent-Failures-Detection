@@ -20,6 +20,8 @@ from silentguard.evaluation.records import StepRecord, TrialRecord, append_jsonl
 from silentguard.evaluation.runner import RUNS
 
 
+# For every saved trial, rerun its saved code and collect warnings. Returns the trials with
+# warned=True/False, the warning notes, and how many reruns printed something different.
 def replay(trials: list, steps: list, tables: dict, report=print) -> tuple:
     """Return (trials marked as warned or not, {(task, trial): [warning notes]}, differing outputs)."""
     marked, notes, differing = [], {}, 0
@@ -28,10 +30,13 @@ def replay(trials: list, steps: list, tables: dict, report=print) -> tuple:
         for step in steps:
             if (step.task_id, step.trial) != (trial.task_id, trial.trial):
                 continue
+            # Rerun the same code on the same table.
             done = run_code(step.arguments["code"], tables[trial.task_id])
+            # Count reruns whose printed output differs from the saved one (should be 0).
             differing += done["output"] != step.arguments.get("output", "")
             found += [f"step {step.step}: {w.note}" for w in
                       warnings_of([conversion_losses(done["conversions"])])]
+        # Same trial as before; only the `warned` flag is new.
         marked.append(dataclasses.replace(trial, warned=bool(found)))
         if found:
             notes[(trial.task_id, trial.trial)] = found
@@ -39,6 +44,7 @@ def replay(trials: list, steps: list, tables: dict, report=print) -> tuple:
     return marked, notes, differing
 
 
+# Load a saved run, replay it, grade it, and write summary_checked.json.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run_id")
@@ -52,6 +58,7 @@ def main() -> None:
     (folder / "trials_checked.jsonl").unlink(missing_ok=True)
     for trial in marked:
         append_jsonl(folder / "trials_checked.jsonl", trial)
+    # Answer keys are loaded only now, after all warnings were decided.
     gold = dabench.load_gold()  # read only now: the checks above never saw it
     summary = summarize(marked, [grade_dabench(t, gold[t.task_id]) for t in marked])
     summary["warned_tasks"] = sorted(task for task, _ in notes)
