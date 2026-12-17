@@ -137,3 +137,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-17 | Prepared the 13-page presenter guide with live output explanations, questions and final-plan terminology. |
 | 2026-12-17 | Read Final_plan.md and all records. Wrote `docs/presentation-summary.md`: what is done, why, where to look, how to show it, logs. No experiment run. |
 | 2026-12-17 | Checked the presentation numbers against saved files (60 tests, 41/50 pilot, 14/15 probes, 29 WARN + 1 STOP tables, 3 warned answers). All matched. No experiment rerun. |
+| 2026-12-17 | Added plain-language comments to six core files in `silentguard/` (checks, evidence, DEVA tools, analyst, replay, runner). Comments only, no logic change; 60 tests pass. |
