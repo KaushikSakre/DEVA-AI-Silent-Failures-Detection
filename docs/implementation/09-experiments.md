@@ -1,6 +1,6 @@
 # 09 — Experiments
 
-Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 8. Needs: model access and parts 03–08.
+Status: **tool-level run started (first pass, breaker off, base tables only)**. Plan: [PLAN.md](../PLAN.md), phase 8. Needs: model access and parts 03–08.
 
 ## Why
 Shows how much each part of the system contributes.
@@ -24,6 +24,45 @@ On 2026-12-15 we drafted [the two-week paper plan](../two-week-paper-plan.md) an
 
 ## Results
 Inventory only. Group the three processed InfiAgent-DABench split CSVs by file_name to check 30/11/11 tables and 180/39/38 questions. Count lines in pilot-a0 steps, trials and grades JSONL files to check 67/50/50 records respectively.
+
+### Tool-level evaluation, first pass, 2026-12-17 (plan: [Final_plan.md](../Final_plan.md))
+**What was built** (`silentguard/deva_eval/`, tests in `tests/test_deva_eval.py`, 12 tests):
+- `stage.py` chooses 40 base tables and writes `experiments/deva/manifest.csv` (names, sizes, hashes, split; no data). 39 InfiAgent-DABench tables plus a 20,000-row sample of DABStep payments. Split 20 validation / 20 held-out before any fault injection (D28). The Online Retail `.xlsx` and Drug Reviews tables are not on disk.
+- `tracer.py` wraps DEVA's steps on the tool object (no edit to `deva_ai/`) and records a before/after profile, cells changed, information lost and a running trust score (D31).
+- `harness.py` runs DEVA's own `_run` on a copy of a table and saves `run.json`, `steps.jsonl` and `SHA256SUMS` under `experiments/runs/deva_eval/<table>-off/` (local only).
+- `oracle.py` runs checks C1-C7 from the raw table, DEVA's saved files, DEVA's report and the step trace. Version v0 (D30).
+
+**How to check**
+```
+python -m unittest tests.test_deva_eval
+python -m silentguard.deva_eval.stage          # rewrites the manifest (deterministic, seed 42)
+python -m silentguard.deva_eval.harness all    # about 10 minutes
+python -m silentguard.deva_eval.oracle all
+```
+
+**Result: 40 base tables, breaker off, oracle v0 NOT YET AUDITED. Not a headline number.**
+| | |
+|---|---|
+| Both DEVA tools finished | 37 |
+| DEVA's feature engineering crashed | 3 (base-06, base-23: "numpy boolean subtract" on a boolean column; base-18: all columns removed first) |
+| Runs with at least one harmful change | 31 |
+| Silent failures (success message, harm not disclosed) | 13 |
+| C1 columns lost | 23 runs, all 23 disclosed (DEVA lists dropped columns) |
+| C2 entries turned empty in numeric conversion | 9 runs, 0 disclosed |
+| C5 date text stripped | 5 runs, 0 disclosed |
+| C6 report differs from saved file | 2 runs, 0 disclosed |
+| C3 mixed dates, C4 unexplained row loss, C7 wrong counts | 0 runs |
+
+C2, C3 and C5 can never be disclosed because DEVA's report has no field for them (D30), so "0 disclosed" there is a property of the report format. C1 is disclosed by name, so a dropped column is not silent.
+
+**Findings worth a second look in the audit**
+- Durations such as `00:00:25` lose the colon and become the number 25 (base-03). Counted under C2.
+- `?` and similar characters become empty text, so the saved file has missing values while DEVA reports 0 (base-12: 2,607 cells; base-33: 32).
+- Feature engineering crashes on boolean columns (loud, not silent).
+
+**Errors in the first oracle version, found and fixed before this pass:** missing-value counts ignored the text "nan" DEVA creates (7 false C7 flags); an empty saved file counted as 33 of 33 rows lost (false C4). A failing test also showed `N/A` cannot be an injected token (D29).
+
+**Still open:** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
 - Agree on the protocol, build the DEVA collector and references, label outcomes and regenerate the paper tables. The broader comparisons below remain separate.
