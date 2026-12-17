@@ -12,6 +12,8 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
+# Where things are: project folder, coursework folder (local only), the pilot run, saved evidence,
+# the offline report we build, and the folder for demo logs.
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "coursework"
 PILOT = ROOT / "experiments/runs/pilot-a0"
@@ -20,6 +22,7 @@ REPORT = WORK / "Open DEVA Results.html"
 RUNS = WORK / "demo_logs"
 
 
+# Small file helpers: read text, read JSON, read a JSONL file of the pilot.
 def read(path):
     return path.read_text(encoding="utf-8-sig")
 
@@ -32,6 +35,7 @@ def records(name):
     return [json.loads(line) for line in read(PILOT / name).splitlines() if line.strip()]
 
 
+# Build one HTML section (a titled table) for the offline report.
 def section(number, title, note, rows, headings):
     parts = [f'<section id="s{number}"><small>0{number}</small><h2>{escape(title)}</h2>',
              f'<p>{escape(note)}</p><div class="scroll"><table><thead><tr>']
@@ -42,6 +46,7 @@ def section(number, title, note, rows, headings):
     return ''.join(parts) + '</tbody></table></div></section>'
 
 
+# Embed the saved terminal screenshots into the report, grouped by topic.
 def gallery():
     archive = WORK / "BeyondTokens_Terminal_Screenshots.zip"
     if not archive.exists():
@@ -65,6 +70,9 @@ def gallery():
     return ''.join(parts)
 
 
+# Read the SAVED results (pilot, table runs, probes, date check) and prepare the report.
+# It first checks that the files agree with each other, and stops with an error if they do not.
+# Returns: summary numbers, short log, detailed log, HTML pages.
 def snapshot():
     grades, trials = records("grades.jsonl"), records("trials.jsonl")
     checked, steps = records("trials_checked.jsonl"), records("steps.jsonl")
@@ -77,6 +85,7 @@ def snapshot():
     if len(set(keys)) != len(keys) or any(sorted(keys) != sorted(r['task_id'] for r in group)
                                          for group in (trials, checked)):
         raise ValueError("The pilot files contain duplicate or unmatched task IDs.")
+    # The 9 failed tasks must match the 9 rows of the written review.
     failed = {g['task_id'] for g in grades if g['result'] == 'fail'}
     review = read(ROOT / 'docs/implementation/05-analyst-agent.md').split('### All 9 official failures')[-1]
     misses = [[s.strip().replace('*', '').replace(chr(96), '') for s in line.strip('|').split('|')]
@@ -95,6 +104,7 @@ def snapshot():
         ('Saved steps', str(len(steps))),
         ('Dates lost on 450', f"{lost / dates['rows']:.1%}"),
         ('Tables warned', f'{warned}/{completed}')]
+    # One line per DEVA probe: reproduced, not reproduced, or only found by reading the code.
     cases = []
     for r in probes:
         status = ('Code review' if r['probe'] in ('P12', 'P13') else
@@ -135,6 +145,7 @@ def snapshot():
     return summary, log, detailed, ''.join(pages)
 
 
+# Write the offline HTML report and the plain-text log from the saved results.
 def build():
     summary, log, detailed, content = snapshot()
     cards = ''.join(f'<div><b>{value}</b>{title}</div>' for title, value in summary)
@@ -154,6 +165,7 @@ def build():
     return detailed
 
 
+# Menu option 1 (live, no internet): show the date loss and DEVA removing all columns.
 def live():
     print("LIVE DEMO  /  Reading the source CSVs. Loading pandas and the DEVA tools...")
     import pandas as pd
@@ -164,6 +176,7 @@ def live():
     df.columns = df.columns.str.strip()
     print('LIVE LOCAL CHECK  /  baro_2015.csv')
     monthly = {}
+    # Parse the dates twice: day-first and month-first. Count the dates that became empty.
     for flag in (True, False):
         dates = pd.to_datetime(df['DATE TIME'], dayfirst=flag, errors='coerce')
         lost = int((df['DATE TIME'].notna() & dates.isna()).sum())
@@ -175,6 +188,7 @@ def live():
     print('Monthly average wind speed, computed now from the input CSV')
     print(pd.DataFrame({'Day first': monthly[True], 'Month first': monthly[False]}).to_string())
     print('\nLIVE LOCAL CHECK  /  Original DEVA preprocessing tool')
+    # Run DEVA's real preprocessing on a COPY of the file, so the original is never touched.
     with tempfile.TemporaryDirectory() as folder:
         src = data / 'DES=+2006261.csv'
         path = shutil.copyfile(src, Path(folder) / src.name)
@@ -189,6 +203,7 @@ def live():
             print('CSV reload failed:', exc)
 
 
+# Menu option 2 (live): run both DEVA tools on every training table and print the warnings.
 def all_tables():
     print('FRESH RUN / DEVA training tables. Loading the original tools...')
     import pandas as pd
@@ -209,6 +224,7 @@ def all_tables():
                 frame = pd.read_csv(path, encoding='latin-1')
             clean, before = preprocess(frame)
             final, after = engineer(through_csv(clean))
+            # Run our rules on both steps. WARN = a rule fired, CLEAR = none fired, STOP = an error.
             alerts = sorted({r.name for step in (before, after) for r in warnings_of(check_step(step))})
             warned += bool(alerts)
             print(' ', frame.shape, '->', clean.shape, '->', final.shape,
@@ -220,6 +236,7 @@ def all_tables():
     print('Warnings describe changes. The effect on each answer needs independent review.')
 
 
+# Menu option 3 (needs Groq): the A0 agent answers one question; we print each step and grade it.
 def ask_agent(number):
     from silentguard.agent.llm import GroqClient, LLMError
     from silentguard.agent.analyst import solve
@@ -252,6 +269,7 @@ def ask_agent(number):
     print('Official grade:', grade.result, grade.detail)
 
 
+# Run a command, show its output live, and also save it to a timestamped log file.
 def run_logged(args):
     RUNS.mkdir(parents=True, exist_ok=True)
     path = RUNS / (datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '.txt')
@@ -269,6 +287,7 @@ def run_logged(args):
         print('Exit code:', process.returncode)
 
 
+# Entry point. Flags run one option directly; with no flag it shows the menu.
 def main():
     if sys.argv[1:] == ['--tables']:
         all_tables()
@@ -284,6 +303,7 @@ def main():
         return
     print('BEYOND TOKENS  /  LIVE DEMONSTRATION')
     print('Choose a run. Only option 3 contacts Groq and uses API quota.')
+    # Menu loop: Enter runs option 1, 0 exits.
     while True:
         print('\n1  LIVE  Reproduce date loss and DEVA column removal (start here)\n'
               '2  LIVE  Run the original DEVA tools and checks on all training tables\n'
