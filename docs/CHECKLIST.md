@@ -135,3 +135,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-16 | Added a local class demo with 28 embedded screenshots, detailed saved results and separate live checks for date and column loss. |
 | 2026-12-16 | Made the live demonstration the first menu choice. The presenter will run the updated version in class. |
 | 2026-12-17 | Prepared the 13-page presenter guide with live output explanations, questions and final-plan terminology. |
+| 2026-12-17 | Read Final_plan.md and all records. Wrote `docs/presentation-summary.md`: what is done, why, where to look, how to show it, logs. No experiment run. |
