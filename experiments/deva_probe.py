@@ -6,6 +6,7 @@ Each probe feeds a small, fully specified input and compares to an independently
 Run:  python -I experiments/deva_probe.py
 """
 import sys, types, json, os, importlib.util, tempfile, warnings, hashlib, time
+# Windows policy blocks the pyarrow DLL, so tell pandas it is not installed.
 sys.modules["pyarrow"] = None  # pyarrow DLL blocked by host policy; pandas treats it as not installed
 import numpy as np, pandas as pd
 sys.modules.pop("pyarrow", None)  # sklearn probes sys.modules for pyarrow; drop sentinel after pandas import
@@ -15,9 +16,11 @@ warnings.filterwarnings("ignore")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "deva_ai", "src", "deva_ai", "tools")
 
+# CrewAI is not installed: stand in for its BaseTool so DEVA's tool files can load. Tool logic is untouched.
 crewai = types.ModuleType("crewai"); ct = types.ModuleType("crewai.tools"); ct.BaseTool = BaseModel
 crewai.tools = ct; sys.modules["crewai"] = crewai; sys.modules["crewai.tools"] = ct
 
+# Load one original DEVA tool file.
 def load(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(TOOLS, name + ".py"))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -27,14 +30,17 @@ fe = load("feature_engineering_tool").FeatureEngineeringTool()
 rng = np.random.default_rng(42)
 results = []
 
+# Save and print one probe result: what we claimed, whether it was confirmed, and the evidence.
 def record(pid, category, claim, confirmed, evidence, truth, observed):
     results.append(dict(probe=pid, failure_category=category, claim=claim, confirmed=bool(confirmed),
                         truth=truth, observed=observed, evidence=evidence))
     print(("CONFIRMED " if confirmed else "not-reproduced ") + pid + " - " + claim)
 
+# Run DEVA's cleaning on a copy of a table. Returns (cleaned table, DEVA's own stats).
 def run_pre(df):
     return pre._preprocess_data(df.copy())
 
+# How every probe works: build a small table where we know the right answer, run DEVA, compare.
 # P01 continuous all-distinct numeric column dropped as "ID"
 n = 200
 df = pd.DataFrame({"price": rng.normal(50, 10, n).round(6), "qty": rng.integers(1, 5, n), "cat": rng.choice(list("abc"), n)})
@@ -161,6 +167,7 @@ out, st = run_pre(df)
 record("P14", "incorrect_filtering", "Constant columns dropped silently (e.g., a post-filter single-class target)", "status" not in out.columns,
        st["columns_dropped"], "status retained for provenance", {"columns": list(out.columns)})
 
+# Save all probe results to the JSON log (this overwrites the previous log).
 os.makedirs(os.path.join(ROOT, "experiments", "logs"), exist_ok=True)
 with open(os.path.join(ROOT, "experiments", "logs", "deva_probe_results.json"), "w") as f:
     json.dump({"seed": 42, "pandas": pd.__version__, "numpy": np.__version__, "mode": "A-deterministic (unmodified tools, no LLM)", "results": results}, f, indent=1, default=str)
