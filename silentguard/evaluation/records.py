@@ -8,10 +8,13 @@ import json
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
+# Allowed values: a check or grade is pass, fail, or na (cannot be decided).
+# The circuit breaker can stop a run, try a repair, or refuse to answer.
 RESULTS = ("pass", "fail", "na")
 BREAKER_ACTIONS = ("stop", "repair", "refuse")
 
 
+# Raised when a record is malformed. The small helpers below validate one field each.
 class RecordError(ValueError):
     """A record is malformed."""
 
@@ -38,6 +41,7 @@ def _seconds(value) -> None:
     _require(type(value) in (int, float) and value >= 0, "seconds must be a number >= 0")
 
 
+# Base class: every record can be built from a dict (a JSON line) and turned back into one.
 class Record:
     """Shared construction from a dict. Unknown or missing fields are errors."""
 
@@ -55,6 +59,7 @@ class Record:
         return asdict(self)
 
 
+# One question to answer. It never carries the answer key; that is loaded separately for graders only.
 @dataclass
 class Task(Record):
     task_id: str
@@ -73,6 +78,7 @@ class Task(Record):
         _require(not forbidden, f"a task must not carry answer keys: {sorted(forbidden)}")
 
 
+# Settings of one run (model, prompt version, code commit). Saved so a run can be reproduced.
 @dataclass
 class RunConfig(Record):
     run_id: str
@@ -88,6 +94,7 @@ class RunConfig(Record):
             _text(getattr(self, name), name)
 
 
+# Result of one rule: pass, fail or na, with a short note.
 @dataclass
 class CheckResult(Record):
     name: str
@@ -99,6 +106,7 @@ class CheckResult(Record):
         _require(self.result in RESULTS, f"check result must be one of {RESULTS}")
 
 
+# One step an agent took (for example one piece of Python): sizes before/after, errors, checks, cost.
 @dataclass
 class StepRecord(Record):
     run_id: str
@@ -134,6 +142,7 @@ class StepRecord(Record):
         self.checks = [c if isinstance(c, CheckResult) else CheckResult.from_dict(c) for c in self.checks]
 
 
+# One attempt at one question: the final answer (if any), whether it was warned about, cost.
 @dataclass
 class TrialRecord(Record):
     run_id: str
@@ -164,6 +173,7 @@ class TrialRecord(Record):
         _seconds(self.seconds)
 
 
+# The verdict on one trial from one grader.
 @dataclass
 class Grade(Record):
     run_id: str
@@ -183,6 +193,7 @@ class Grade(Record):
         _require(self.score is None or 0 <= self.score <= 1, "score must be between 0 and 1")
 
 
+# Add one record as a line to a JSONL file (one JSON object per line). Never edits old lines.
 def append_jsonl(path, record: Record) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -190,6 +201,7 @@ def append_jsonl(path, record: Record) -> None:
         handle.write(json.dumps(record.to_dict(), ensure_ascii=False) + "\n")
 
 
+# Read a JSONL file back into records, naming the line number if one is broken.
 def read_jsonl(path, record_type: type) -> list:
     records = []
     with Path(path).open(encoding="utf-8") as handle:
