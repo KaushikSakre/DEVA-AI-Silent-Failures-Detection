@@ -1,7 +1,7 @@
 # Presentation summary (simple version)
 
 Group "Beyond Tokens". Updated 2026-12-17.
-Numbers marked **checked** were confirmed against the saved files on 2026-12-17. Other numbers come from earlier project records.
+Numbers marked **checked** were confirmed against the saved files on 2026-12-17. All numbers in section 5 are now checked. The per-rule counts (for example 27 tables with merged values) also match `table_runs.json`.
 
 ## 1. The idea in three sentences
 
@@ -56,8 +56,8 @@ Short on time? Show 1, then 6 and 8. If the internet fails, open `coursework/Ope
 ## 5. Key numbers
 
 - **Pilot:** 41 of 50 correct (82%). **Checked.** This is a small test, not a benchmark score.
-- **DEVA on 30 tables:** 29 finished, 1 stopped. All 29 raised a warning. So warnings alone are not useful yet; we must learn which ones are actually harmful.
-- **Our check on the 50 saved answers:** it caught the real error (question 450) but also gave 2 false alarms. We wrote the check after seeing question 450, so this is practice data, not a fair test.
+- **DEVA on 30 tables:** 29 finished, 1 stopped. All 29 raised a warning. **Checked** (`coursework/terminal_evidence/table_runs.json`: 29 WARN, 1 STOP; the stopped file is `DES=+2006261.csv`, "No columns to parse from file"). So warnings alone are not useful yet; we must learn which ones are actually harmful.
+- **Our check on the 50 saved answers:** it warned on 3 answers: 710, 716 and 450. **Checked** against the official grades: only 450 was wrong (a real error caught); 710 and 716 were correct (2 false alarms). The other 8 wrong answers were not warned. That gives precision 1/3, recall 1/9 and 39 of 41 correct answers left alone. We wrote the check after seeing question 450, so this is practice data, not a fair test.
 
 ## 6. What is not done yet (say this clearly)
 
