@@ -13,13 +13,17 @@ from silentguard.evaluation.datasets import dabench
 from silentguard.evaluation.graders.code import grade_dabench, grade_dabench_numeric, unchecked_values
 from silentguard.evaluation.records import StepRecord, TrialRecord, read_jsonl
 
+# Where runs are saved.
 RUNS = Path(__file__).resolve().parents[3] / "experiments" / "runs"
 
 
+# Wrap text in a code block for the review file.
 def _block(text: str) -> str:
     return "~~~\n" + text.strip() + "\n~~~"
 
 
+# Build the review document: for each trial the question, answer, key, code that was run,
+# both scores, and a blank line for the person's verdict.
 def review_text(trials: list, steps: list, tasks: dict, gold: dict) -> str:
     rows, sections, official_passes, numeric_passes = [], [], 0, 0
     for trial in trials:
@@ -50,6 +54,7 @@ def review_text(trials: list, steps: list, tasks: dict, gold: dict) -> str:
     return "\n\n".join(head + sections) + "\n"
 
 
+# Write review.md for a run. Refuses to overwrite a file that may hold a person's notes.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run_id")
