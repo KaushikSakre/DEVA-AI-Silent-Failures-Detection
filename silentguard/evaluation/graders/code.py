@@ -10,10 +10,12 @@ from pathlib import Path
 
 from silentguard.evaluation.records import Grade, TrialRecord
 
+# Paths to the benchmarks' own scoring code, copied unchanged.
 OFFICIAL_DABENCH = Path(__file__).resolve().parents[1] / "third_party" / "infiagent" / "eval_closed_form.py"
 OFFICIAL_DABSTEP = Path(__file__).resolve().parents[1] / "third_party" / "dabstep" / "scorer.py"
 
 
+# Load the official DABench scorer once.
 @lru_cache(maxsize=1)
 def _official_dabench():
     """Import the vendored script. It imports a helper from its own repository that we do not
@@ -36,6 +38,7 @@ def _official_dabench():
     return module
 
 
+# Main score for DABench: the official rules, but a missing answer counts as a fail.
 def grade_dabench(trial: TrialRecord, gold: list) -> Grade:
     """Grade one trial with the official closed-form rules.
 
@@ -56,6 +59,7 @@ def grade_dabench(trial: TrialRecord, gold: list) -> Grade:
                  "wrong: " + ", ".join(wrong) if wrong else "")
 
 
+# Helper for the numeric score: compare comma lists item by item.
 def _same_list(response, label: str) -> bool:
     """Compare comma-separated lists item by item, so that 9.00 matches 9.0."""
     if response is None or "," not in label:
@@ -65,6 +69,7 @@ def _same_list(response, label: str) -> bool:
     return len(given) == len(wanted) and all(is_equal(g.strip(), w.strip()) for g, w in zip(given, wanted))
 
 
+# Second score used beside the official one: same rules, but 9.00 equals 9.0 inside lists.
 def grade_dabench_numeric(trial: TrialRecord, gold: list) -> Grade:
     """Our second score, reported beside the official one and never instead of it.
 
@@ -82,12 +87,14 @@ def grade_dabench_numeric(trial: TrialRecord, gold: list) -> Grade:
                                detail="wrong: " + ", ".join(wrong) if wrong else "")
 
 
+# Values the agent answered that the answer key has no entry for (so nobody checked them).
 def unchecked_values(answer: str | None, gold: list) -> list:
     """Names the agent answered that the answer key does not contain, so no scorer checks them."""
     names, _ = _official_dabench().extract_format(answer or "")
     return [name for name in names if name not in dict(gold)]
 
 
+# Load the official DABStep scorer once.
 @lru_cache(maxsize=1)
 def _official_dabstep():
     spec = importlib.util.spec_from_file_location("official_dabstep_scorer", OFFICIAL_DABSTEP)
@@ -96,6 +103,7 @@ def _official_dabstep():
     return module
 
 
+# Score for DABStep with its official rule. No answer counts as a fail.
 def grade_dabstep(trial: TrialRecord, gold: str) -> Grade:
     """Grade one trial with DABstep's official rules. An undelivered answer is a fail."""
     correct = bool(trial.delivered and trial.answer is not None
