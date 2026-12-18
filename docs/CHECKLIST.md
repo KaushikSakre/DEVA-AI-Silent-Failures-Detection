@@ -81,6 +81,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 
 ## Phase 8 — Experiments
 - [x] Draft the [two-week DEVA paper plan](two-week-paper-plan.md)
+- [x] Final plan, Day 8 (started): audit sheet now 30 rows; `detector.py` v1 (C1-C5) and `thresholds.yaml`; validation scored (D35). Trust score, breaker, C6/C7 and tuning still open
 - [x] Final plan, Day 7: buffer; nothing to repair; `verify.py` added; oracle labels now covered by `SHA256SUMS`
 - [x] Final plan, Day 6: all 198 tables run with breaker off (158 injected, 0 harness errors); oracle v0 on all; logs and `SHA256SUMS` verified (record 09). Oracle still unaudited
 - [x] Final plan, Day 5: fault injector, 158 injected copies and manifest (D34); not yet run through DEVA
@@ -155,3 +156,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-18 | Day 5: `inject.py`, 158 injected copies (8 recipes, 47 negative controls), manifest with `base_id`; 81 tests pass. Not yet run through DEVA. |
 | 2026-12-18 | Day 6: ran the 158 injected tables and the oracle on all 198 runs. 147 finished, 11 crashed (copies of tables that already crashed). New harm vs base: date_swap 10/10, numeric_tokens 17/28. Checksums and input hashes verified. Oracle v0 unaudited. |
 | 2026-12-18 | Day 7: all 198 runs inspected, none missing. Added `verify.py` (198 of 198 fine) and put `oracle.json` under `SHA256SUMS`; oracle re-run totals unchanged; 82 tests pass. |
+| 2026-12-19 | Day 8: audit sheet grown to 30 rows; `detector.py` v1 with step hook in the tracer; validation-only replay: C1 recall 0.98, C2 0.40 (time-text conversion, an oracle question), C3 and C5 1.00, no false alarms; 90 tests pass. Decision D35. |
