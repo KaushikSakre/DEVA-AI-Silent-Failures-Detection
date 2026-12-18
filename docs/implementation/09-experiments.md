@@ -80,6 +80,13 @@ New checks: `tests/test_deva_eval.py` now has 14 tests (an `.xlsx` through harne
 
 **Still open from Days 1-3:** owners for workstreams A-D and the two audit reviewers (people decisions, not mine); P01-P14 re-run on this machine; Drug Reviews table (not on disk). The Day 4 audit of 30 flagged steps has not started.
 
+### Day 4 audit sheet, 2026-12-18
+`silentguard/deva_eval/audit.py` builds `experiments/deva/audit.csv` (committed: ids, oracle verdict, empty reviewer columns) and a local evidence file `experiments/runs/deva_eval/audit_evidence.md` (raw-versus-saved examples; may contain table content, not committed). 23 rows from validation tables only: 17 flagged (C1 10, C2 5, C5 2) and 6 clean controls (D33). Each reviewer answers Q1 (harmful?) and Q2 (disclosed correctly?) in their own columns without seeing the other's. **No reviewer has filled it in yet**, so there is no kappa and the oracle is still v0.
+
+Things the reviewers should look at (seen while building the sheet): `act_arr_time` blanks in base-01 became invented timestamps (F5); `00:00:51` durations became empty numbers (C2); IDs dropped as "unique/ID" in base-04 are really continuous measurements (F1).
+
+**Next:** reviewers fill the sheet; compute agreement and Cohen's kappa; fix oracle rules; freeze the oracle version. `kappa` code is not written yet.
+
 **Still open (first pass):** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
