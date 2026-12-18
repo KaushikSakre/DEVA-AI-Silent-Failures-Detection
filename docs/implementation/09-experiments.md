@@ -119,6 +119,9 @@ The 11 injected crashes are all copies of the validation tables whose base run a
 
 **Still open:** audit of the sheet (so oracle v0 is unconfirmed); injected flags not yet added to the audit sheet; detector, breaker, metrics, confidence intervals.
 
+### Day 7 buffer, 2026-12-18
+Inspected all 198 run folders: none missing, none interrupted; the 14 crashes are DEVA's own errors (10 boolean-column subtraction, 4 "no columns to parse"), none from our harness. Added `silentguard/deva_eval/verify.py` (`python -m silentguard.deva_eval.verify`): checks the four record files, every checksum, the input hash against the manifest, and that finished runs have both saved files. A test found that `SHA256SUMS` was written before `oracle.json`, leaving the oracle labels unprotected; the oracle now rewrites the checksums after writing its file. Re-running the oracle over the saved runs gave identical totals (base 32 harmful / 14 silent; injected 137 / 77). `verify.py`: 198 of 198 fine; 82 tests pass.
+
 **Still open (first pass):** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
