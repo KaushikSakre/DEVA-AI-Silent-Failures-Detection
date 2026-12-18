@@ -87,6 +87,11 @@ Things the reviewers should look at (seen while building the sheet): `act_arr_ti
 
 **Next:** reviewers fill the sheet; compute agreement and Cohen's kappa; fix oracle rules; freeze the oracle version. `kappa` code is not written yet.
 
+### Day 5 fault injection, 2026-12-18
+`silentguard/deva_eval/inject.py` writes 158 injected copies to `experiments/runs/deva_eval/injected/` (local) and appends them to `experiments/deva/manifest.csv` (names, hashes, fault, rate, seed, expected label, split inherited from the base table, `base_id`). Base tables are untouched (a test checks this). Per fault: date_swap 10, date_strip 10, all_unique_floats 20, constant_col 23, duplicates 24, heavy_tail 23, missing_rate 20, numeric_tokens 28; 47 negative controls (decision D34). Check: `python -m unittest tests.test_deva_eval` (81 tests in the whole suite pass); `python -m silentguard.deva_eval.inject` rebuilds the files and the injected rows (deterministic, seed 42; do not run `stage.py` afterwards, it rewrites the manifest without them).
+
+**Not done yet:** the injected copies have not been run through DEVA (Day 6). `expected_label` is what we meant to cause, not what DEVA did: the oracle decides what actually happened. The "freeze" of the injected benchmark is the manifest hash in `env.json`; do not re-inject after Day 6 starts. The audit sheet still has no reviewer answers.
+
 **Still open (first pass):** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
