@@ -1,0 +1,170 @@
+{
+ "f8": {
+  "id": "F8",
+  "status": "ok",
+  "input": "synthetic 60 x 4 xlsx with one datetime column",
+  "reported_final_shape": [
+   60,
+   3
+  ],
+  "saved_shape": [
+   60,
+   4
+  ],
+  "saved_columns": [
+   "order_date",
+   "amount",
+   "qty",
+   "region"
+  ],
+  "datetime_columns_in_saved_file": [
+   "order_date"
+  ],
+  "reported_numerical": [
+   "amount"
+  ],
+  "reported_categorical": [
+   "qty",
+   "region"
+  ],
+  "confirmed": true
+ },
+ "f9": {
+  "id": "F9",
+  "tasks_in_yaml": [
+   "IngestionTask",
+   "PreprocessingTask",
+   "FeatureEngineeringTask"
+  ],
+  "tools": {
+   "PreprocessingTask": {
+    "keys_required_by_task": [
+     "original_shape",
+     "final_shape",
+     "original_missing_values",
+     "missing_values_handled",
+     "duplicates_removed",
+     "outliers_handled",
+     "columns_dropped",
+     "transformations_applied",
+     "column_type_changes",
+     "columns_dtypes",
+     "dataset_preview",
+     "preprocessed_file_path",
+     "preprocessed_file_name"
+    ],
+    "required_but_not_returned_by_tool": [
+     "missing_values_handled",
+     "transformations_applied",
+     "dataset_preview"
+    ],
+    "returned_by_tool_but_not_required": [
+     "columns",
+     "datetime_columns",
+     "final_missing_values",
+     "message",
+     "preprocessing_steps",
+     "preview"
+    ],
+    "regex_parser_keys": [
+     "column_type_changes",
+     "columns_dropped",
+     "columns_dtypes",
+     "dataset_preview",
+     "duplicates_removed",
+     "final_missing_values",
+     "final_shape",
+     "missing_values_handled",
+     "original_missing_values",
+     "original_shape",
+     "outliers_handled",
+     "preprocessed_file_path"
+    ],
+    "regex_parser_shape_matches_tool": {
+     "original_shape": true,
+     "final_shape": true
+    },
+    "note": "tool JSON parsed directly by regex; this shows the best case (no LLM rewrite)"
+   },
+   "FeatureEngineeringTask": {
+    "keys_required_by_task": [
+     "original_shape",
+     "final_shape",
+     "numerical_features",
+     "categorical_features",
+     "scaling_methods_applied",
+     "encoding_methods_applied",
+     "engineered_preview",
+     "engineered_file_path",
+     "engineered_file_name"
+    ],
+    "required_but_not_returned_by_tool": [],
+    "returned_by_tool_but_not_required": [
+     "message"
+    ],
+    "regex_parser_keys": [
+     "categorical_features",
+     "encoding_methods_applied",
+     "engineered_file_name",
+     "engineered_file_path",
+     "engineered_preview",
+     "final_shape",
+     "numerical_features",
+     "original_shape",
+     "scaling_methods_applied"
+    ],
+    "regex_parser_shape_matches_tool": {
+     "original_shape": true,
+     "final_shape": true
+    },
+    "note": "tool JSON parsed directly by regex; this shows the best case (no LLM rewrite)"
+   }
+  },
+  "rewrite_example": {
+   "change": "final_shape removed from the preprocessing text",
+   "parser_output": {
+    "original_shape": [
+     80,
+     3
+    ],
+    "original_missing_values": 0,
+    "final_missing_values": 0,
+    "duplicates_removed": 0,
+    "outliers_handled": 0,
+    "missing_values_handled": 0,
+    "columns_dropped": [
+     "a (unique/ID)"
+    ],
+    "columns_dtypes": {
+     "b": "int64",
+     "c": "object"
+    },
+    "column_type_changes": {},
+    "dataset_preview": [
+     {
+      "b": 13,
+      "c": "y"
+     },
+     {
+      "b": 12,
+      "c": "z"
+     },
+     {
+      "b": 33,
+      "c": "z"
+     },
+     {
+      "b": 38,
+      "c": "z"
+     },
+     {
+      "b": 44,
+      "c": "y"
+     }
+    ],
+    "preprocessed_file_path": "C:\\\\Users\\\\kaush\\\\AppData\\\\Local\\\\Temp\\\\tmps16klkhd\\\\preprocessed\\\\f9_table_preprocessed.csv"
+   },
+   "raises_error": false
+  }
+ }
+}
