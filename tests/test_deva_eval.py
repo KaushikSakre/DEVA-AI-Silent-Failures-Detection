@@ -95,5 +95,25 @@ class TracerTests(unittest.TestCase):
         self.assertEqual(info_loss(before, before.copy()), 0.0)
 
 
+class ExcelAndProbeTests(unittest.TestCase):
+    def test_xlsx_table_runs_through_harness_and_oracle(self):
+        """An .xlsx input must go through both tools and the oracle without a crash."""
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "t.xlsx"
+            base().to_excel(source, index=False)
+            record = run_table("t", source, "t-off", runs_dir=Path(folder) / "runs")
+            result = judge(Path(folder) / "runs" / "t-off")
+        self.assertEqual(record["status"], "ok")
+        self.assertFalse(result["silent_failure"])
+
+    def test_f8_reported_columns_differ_from_saved_columns(self):
+        """F8: with a real datetime column in an .xlsx, the reported column count is one short."""
+        from silentguard.deva_eval.probes import probe_f8
+        with tempfile.TemporaryDirectory() as folder:
+            result = probe_f8(Path(folder))
+        self.assertTrue(result["confirmed"])
+        self.assertEqual(result["datetime_columns_in_saved_file"], ["order_date"])
+
+
 if __name__ == "__main__":
     unittest.main()
