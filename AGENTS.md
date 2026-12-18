@@ -16,7 +16,7 @@ Before working, read:
 
 Before finishing:
 1. update that implementation record: what was done, why, which files, how to check it, results, what is still open
-2. tick the checklist and add a line to its log
+2. tick the checklist and add a line to its log, and update the day's section in [daily-report.md](docs/daily-report.md) (one file, all days)
 3. add any new choice to `decisions.md`
 
 **A task is not done until its record says what was done and why.**
@@ -113,6 +113,7 @@ DEVA-main/
 ├── docs/
 │   ├── PLAN.md               end-to-end plan
 │   ├── CHECKLIST.md          done and next
+│   ├── daily-report.md       one report for all days of the final plan
 │   ├── decisions.md          choices and reasons
 │   ├── literature.md         papers we build on
 │   ├── evaluation-design.md  how runs are recorded and graded
