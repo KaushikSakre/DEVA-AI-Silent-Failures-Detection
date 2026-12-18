@@ -81,6 +81,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 
 ## Phase 8 — Experiments
 - [x] Draft the [two-week DEVA paper plan](two-week-paper-plan.md)
+- [x] Final plan, Day 5: fault injector, 158 injected copies and manifest (D34); not yet run through DEVA
 - [x] Final plan, Day 4: audit sheet built (23 rows, validation only). **Reviewers have not filled it in yet**
 - [x] Final plan, Day 1-3 catch-up: `env.json`, Online Retail `.xlsx` added, F8 confirmed and F9 mismatch found on controlled inputs (record 09)
 - [x] Final plan, Level A first pass: 40 base tables staged, tracer, harness and oracle v0 built, run with breaker off (record 09)
@@ -149,3 +150,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-17 | Final plan started: `silentguard/deva_eval/` (stage, tracer, harness, oracle), manifest of 40 base tables, 12 tests. First pass on 40 tables, oracle v0 unaudited: 37 finished, 3 crashed, 13 silent failures. Decisions D28-D31. |
 | 2026-12-18 | Day 1-3 catch-up: added `env.py`, `probes.py` (F8, F9), Online Retail `.xlsx` to the base set (D32), `.xlsx` support in the oracle; reran 40 tables; 74 tests pass. Audit and owners still open. |
 | 2026-12-18 | Day 4: `audit.py` builds `audit.csv` (17 flags + 6 clean controls on validation tables) and a local evidence file. Awaiting two reviewers (D33). |
+| 2026-12-18 | Day 5: `inject.py`, 158 injected copies (8 recipes, 47 negative controls), manifest with `base_id`; 81 tests pass. Not yet run through DEVA. |
