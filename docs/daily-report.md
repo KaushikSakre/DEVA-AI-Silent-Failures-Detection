@@ -93,10 +93,18 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 - Timing note: the slowest runs are Online Retail `.xlsx` copies (up to about 9.5 minutes for one).
 - **Result:** `verify.py` after the re-run: 198 of 198 fine, with `oracle.json` now covered by every `SHA256SUMS`. 82 tests pass. No DEVA file changed. Day 7 closed; nothing was left to repair, so no run was repeated.
 
+## Day 8 (19 Dec) — detector v1, in progress
+
+- Audit sheet grown from 23 to 30 rows with 7 flags from injected validation copies. Reviewers have not started.
+- Built `detector.py` (serious and minor rules for C1-C5, no labels) and `thresholds.yaml`; the tracer has an optional step hook. Replayed the 99 validation runs; held-out untouched.
+- Validation agreement with oracle v0: C1 recall 0.98, C2 0.40, C3 1.00, C5 1.00, precision 1.00 everywhere, C4 no cases. Agreement is partly by construction because the rules mirror the oracle.
+- The C2 misses (21) are time-like text turned into numbers, not empty cells: an oracle question for the audit, not tuned away (D35).
+- Not done today: trust score, breaker, C6/C7 rules, threshold freeze. 90 tests pass; `verify.py` 198 of 198.
+
 ## Open items across all days
 
 1. Name the workstream owners and the two audit reviewers (people decisions).
 2. Reviewers fill in `audit.csv`; then agreement, kappa, fix oracle rules, freeze oracle version.
-3. Add flags from injected copies to the audit sheet to approach 30.
+3. ~~Add flags from injected copies to the audit sheet~~ Done on Day 8 (30 rows). Also ask reviewers whether time-text turned into numbers counts as C2.
 4. Day 8 onward: detector, metrics with confidence intervals, trust score, breaker, ablation, agent level (needs an LLM), write-up.
 5. Re-run P01–P14 on this machine; Drug Reviews table is not on disk.
