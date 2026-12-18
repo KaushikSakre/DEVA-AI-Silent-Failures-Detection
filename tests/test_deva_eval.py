@@ -115,5 +115,58 @@ class ExcelAndProbeTests(unittest.TestCase):
         self.assertEqual(result["datetime_columns_in_saved_file"], ["order_date"])
 
 
+class InjectTests(unittest.TestCase):
+    def table(self) -> pd.DataFrame:
+        t = base()
+        t["when"] = pd.date_range("2020-01-13", periods=N, freq="D").strftime("%Y-%m-%d")
+        return t
+
+    def run_fault(self, fault, rate=0.1, table=None):
+        from silentguard.deva_eval.inject import inject
+        table = self.table() if table is None else table
+        keep = table.copy()
+        changed, column = inject(table, fault, rate, np.random.default_rng(1))
+        pd.testing.assert_frame_equal(table, keep)          # the base table is never edited
+        return changed, column
+
+    def test_numeric_tokens_turn_text_at_the_rate(self):
+        changed, column = self.run_fault("numeric_tokens", 0.15)
+        bad = pd.to_numeric(changed[column], errors="coerce").isna().sum()
+        self.assertEqual(bad, round(0.15 * N))
+
+    def test_missing_rate_blanks_that_share(self):
+        changed, column = self.run_fault("missing_rate", 0.3)
+        self.assertEqual(changed[column].isna().sum(), round(0.3 * N))
+
+    def test_heavy_tail_multiplies_two_percent(self):
+        table = self.table()                                # base() draws new random data on every call
+        changed, column = self.run_fault("heavy_tail", 0.02, table)
+        moved = int((changed[column] != table[column]).sum())
+        self.assertIn(moved, (1, 2))                       # 2 rows chosen; a zero stays zero
+
+    def test_unique_floats_are_all_different_and_constant_is_constant(self):
+        changed, column = self.run_fault("all_unique_floats", 1.0)
+        self.assertEqual(changed[column].nunique(), N)
+        changed, column = self.run_fault("constant_col", 1.0)
+        self.assertEqual(changed[column].nunique(), 1)
+
+    def test_duplicates_add_exact_copies(self):
+        changed, _ = self.run_fault("duplicates", 0.05)
+        self.assertEqual(len(changed), N + round(0.05 * N))
+        self.assertEqual(int(changed.duplicated().sum()) >= round(0.05 * N), True)
+
+    def test_date_strip_and_swap(self):
+        changed, column = self.run_fault("date_strip", 1.0)
+        self.assertEqual(changed[column].iloc[0], "2020-01-13")
+        changed, column = self.run_fault("date_swap", 0.5)
+        self.assertEqual(changed[column].iloc[0], "13/01/2020")     # even row: day first
+        self.assertEqual(changed[column].iloc[1], "01/14/2020")     # odd row: month first
+
+    def test_recipe_not_applied_where_it_does_not_fit(self):
+        from silentguard.deva_eval.inject import applicable
+        self.assertFalse(applicable(base(), "date_swap"))
+        self.assertTrue(applicable(self.table(), "date_swap"))
+
+
 if __name__ == "__main__":
     unittest.main()
