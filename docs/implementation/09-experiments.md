@@ -92,6 +92,33 @@ Things the reviewers should look at (seen while building the sheet): `act_arr_ti
 
 **Not done yet:** the injected copies have not been run through DEVA (Day 6). `expected_label` is what we meant to cause, not what DEVA did: the oracle decides what actually happened. The "freeze" of the injected benchmark is the manifest hash in `env.json`; do not re-inject after Day 6 starts. The audit sheet still has no reviewer answers.
 
+### Day 6 full tool-level run, breaker off, 2026-12-18
+Ran DEVA's two tools on all 198 tables: 40 base (re-run earlier today) and 158 injected (`python -m silentguard.deva_eval.harness injected`, then `oracle all`). Logs under `experiments/runs/deva_eval/<table_id>-off/` (local only). **Oracle v0, not audited: first-pass numbers, not headline results.** Natural and injected tables are kept apart.
+
+**Checks on the run itself:** 158 of 158 injected tables ran with 0 harness errors; 198 of 198 have `oracle.json`; every run folder has `SHA256SUMS` and every listed hash verifies; every run's input hash equals the manifest hash; the 22 original DEVA files are unchanged except our own root README.
+
+| Set | Runs | Both tools finished | DEVA crashed | Some harm | Silent failure |
+|---|---|---|---|---|---|
+| Natural base tables | 40 | 37 | 3 | 32 | 14 |
+| Injected copies | 158 | 147 | 11 | 137 | 77 |
+
+The 11 injected crashes are all copies of the validation tables whose base run already crashed (boolean column, or all columns removed). Raw "harmful" counts on injected copies mostly reflect damage the base table already had, so the fairer figure is **new harm compared with the same base table**:
+
+| Fault | Copies | New harm vs base | New checks |
+|---|---|---|---|
+| date_swap | 10 | 10 | C3 (mixed day/month) in all 10, with C2 and C5 in some |
+| numeric_tokens | 28 | 17 | C2 |
+| date_strip | 10 | 5 | C2, C5 |
+| all_unique_floats | 20 | 6 | C1 (the new column dropped as ID) |
+| missing_rate | 20 | 3 | C1 |
+| duplicates (control) | 24 | 1 | C1 |
+| constant_col (control) | 23 | 0 | none |
+| heavy_tail | 23 | 0 | none |
+
+**How to read this:** date_swap, numeric_tokens and date_strip damage can never be "disclosed" because DEVA's report has no field for them (D30), so these runs are silent failures by construction of the report format. heavy_tail shows 0 because oracle v0 has no check that treats clipping itself as harm (C7 only tests whether the reported count is right), so 0 is a limit of the oracle, not evidence DEVA handles it. Only 10 copies exist for each date fault, so those rows are indicative. The faults did not always cause new harm (for example 17 of 28 numeric_tokens copies did); the manifest label is what was meant, the oracle says what happened.
+
+**Still open:** audit of the sheet (so oracle v0 is unconfirmed); injected flags not yet added to the audit sheet; detector, breaker, metrics, confidence intervals.
+
 **Still open (first pass):** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
