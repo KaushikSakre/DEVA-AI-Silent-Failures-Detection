@@ -1,0 +1,114 @@
+"""Day 4: build the audit sheet for the two reviewers.
+
+    python -m silentguard.deva_eval.audit
+
+Takes every harmful check the oracle raised on a VALIDATION table, plus every validation run with no
+harmful check (clean controls). Held-out tables are not looked at: the oracle rules are fixed on
+validation only (plan, section 9).
+
+Writes
+    experiments/deva/audit.csv                    committed: ids, oracle verdict, empty reviewer columns
+    experiments/runs/deva_eval/audit_evidence.md  local only: raw-versus-saved examples, may contain table content
+Existing reviewer entries in audit.csv are kept when the sheet is rebuilt.
+"""
+from __future__ import annotations
+
+import json
+import warnings
+from pathlib import Path
+
+import pandas as pd
+
+from silentguard.deva_eval.harness import MANIFEST, RUNS
+from silentguard.deva_eval.oracle import _name, _read
+
+ROOT = Path(__file__).resolve().parents[2]
+AUDIT = ROOT / "experiments" / "deva" / "audit.csv"
+EVIDENCE = RUNS / "audit_evidence.md"
+QUESTIONS = ("Q1 harmful: would an analyst be misled or lose information because of this change? (yes / no / unsure)",
+             "Q2 disclosed: does DEVA's report state it correctly? (yes / no / unsure)")
+REVIEW = ["reviewer1_harmful", "reviewer1_disclosed", "reviewer2_harmful", "reviewer2_disclosed",
+          "final_harmful", "final_disclosed", "note", "timestamp"]
+COLUMNS = ["audit_id", "run_id", "table_id", "base_table", "check", "oracle_harmful", "oracle_disclosed",
+           "oracle_summary"] + REVIEW
+
+
+def summary(check: dict) -> str:
+    """One short line of what the oracle saw (names and counts only, no table values)."""
+    e = check["evidence"]
+    if check["check"] == "C1":
+        return "columns lost: " + ", ".join(e["columns_lost"]) + (" (total failure)" if e["total_failure"] else "")
+    if check["check"] == "C2":
+        return "entries turned empty: " + ", ".join(f"{c} {n}" for c, n in e["entries_lost"].items())
+    if check["check"] == "C5":
+        return "date text stripped in: " + ", ".join(e["columns"])
+    return json.dumps(e)[:200]
+
+
+def examples(check: dict, run: dict) -> list:
+    """Raw-versus-saved lines for one flagged check, so a reviewer need not open the files."""
+    raw = _read(run["input"])
+    try:
+        pre = _read(run["preprocessed_file"]) if run.get("preprocessed_file") else None
+    except Exception:            # an empty saved file (no columns) cannot be read back
+        pre = None
+    report, e, out = run["preprocessing_report"], check["evidence"], []
+    if check["check"] == "C1":
+        reasons = {_name(x): x for x in report.get("columns_dropped", [])}
+        for column in e["columns_lost"]:
+            values = raw[column].dropna().unique()[:4].tolist()
+            out.append(f"- `{column}`: DEVA says `{reasons.get(column, 'not listed')}`; raw has "
+                       f"{raw[column].nunique()} distinct of {len(raw)} rows; first values {values}")
+    elif check["check"] == "C2" and pre is not None:
+        for column in e["entries_lost"]:
+            numeric = pd.to_numeric(raw[column], errors="coerce")
+            lost = raw.loc[raw[column].notna() & numeric.isna(), column].unique()[:5].tolist()
+            out.append(f"- `{column}`: became numeric; entries that turned empty include {lost}")
+    elif check["check"] == "C5" and pre is not None:
+        for column in e["columns"]:
+            out.append(f"- `{column}`: raw {raw[column].head(2).tolist()} -> saved {pre[column].head(2).tolist()}")
+    return out
+
+
+def main() -> None:
+    manifest = pd.read_csv(MANIFEST).set_index("table_id")
+    old = pd.read_csv(AUDIT, dtype=str).set_index("audit_id") if AUDIT.exists() else None
+    rows, notes = [], []
+    for folder in sorted(RUNS.glob("base-*-off")):
+        oracle = json.loads((folder / "oracle.json").read_text(encoding="utf-8"))
+        table_id = oracle["table_id"]
+        if manifest.loc[table_id, "split"] != "validation":
+            continue
+        run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+        flagged = [c for c in oracle["checks"] if c["harmful"]]
+        items = [(c["check"], c["harmful"], c["disclosed"], summary(c), c) for c in flagged] or \
+                [("none", False, "", "no harmful check (clean control)", None)]
+        for check, harmful, disclosed, text, raw_check in items:
+            audit_id = f"A{len(rows) + 1:02d}"
+            rows.append({"audit_id": audit_id, "run_id": oracle["run_id"], "table_id": table_id,
+                         "base_table": manifest.loc[table_id, "base_table"], "check": check,
+                         "oracle_harmful": harmful, "oracle_disclosed": disclosed, "oracle_summary": text,
+                         **{c: "" for c in REVIEW}})
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                lines = examples(raw_check, run) if raw_check else ["- (nothing flagged; check that DEVA really did no harm)"]
+            notes.append(f"## {audit_id}  {table_id}  {manifest.loc[table_id, 'base_table']}  {check}\n"
+                         f"Oracle: {text}. Status: {run['status']}.\n" + "\n".join(lines) + "\n")
+    table = pd.DataFrame(rows, columns=COLUMNS)
+    if old is not None:                                      # keep reviewers' answers if the sheet is rebuilt
+        for column in REVIEW:
+            table[column] = [old[column].get(a, "") if a in old.index else "" for a in table["audit_id"]]
+        table = table.fillna("")
+    table.to_csv(AUDIT, index=False, lineterminator="\n")
+    header = ("# Audit evidence (local only, may contain table content)\n\n"
+              "Two reviewers fill their own columns in `experiments/deva/audit.csv`, **without looking at each "
+              "other's answers**.\n\n" + "\n".join(f"- {q}" for q in QUESTIONS) +
+              "\n\nAlso write in `note` any case where the oracle rule itself looks wrong. "
+              "Clean controls: answer Q1 `no` if you agree nothing harmful happened.\n\n")
+    EVIDENCE.write_text(header + "\n".join(notes), encoding="utf-8")
+    print(f"{len(table)} audit rows ({int((table['check'] != 'none').sum())} flagged, "
+          f"{int((table['check'] == 'none').sum())} clean controls) -> {AUDIT}")
+
+
+if __name__ == "__main__":
+    main()
