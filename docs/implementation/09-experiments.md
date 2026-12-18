@@ -128,3 +128,30 @@ Inspected all 198 run folders: none missing, none interrupted; the 14 crashes ar
 - Agree on the protocol, build the DEVA collector and references, label outcomes and regenerate the paper tables. The broader comparisons below remain separate.
 - The full set of runs may cost too much; see the risks in the plan
 - Silent-error rate and non-delivery rate must be reported together
+
+## Day 8 (19 Dec): detector v1, first validation result
+
+**Done.**
+- `audit.csv` grown from 23 to 30 rows: 7 flags from injected validation copies (one per fault and check pair, only checks the base table did not already have). Fault names are not shown to reviewers. Reviewers have still not filled it in.
+- `tracer.Trace` takes an optional `on_step` hook. A detector or breaker plugs in there; nothing changes when it is not set.
+- `silentguard/deva_eval/detector.py` and `experiments/deva/thresholds.yaml` (draft v1). Rules see only the table before and after one step, never labels or the oracle: serious flags for columns lost (C1), entries turned empty (C2), unparsed or day/month-mixed dates (C3), unexplained row loss (C4), stripped date text (C5); minor flags for exact duplicates, small clipping and small filling. C6 and C7 are not built. Decision D35.
+- `replay()` re-runs DEVA's preprocessing on a copy in a temp folder and writes `flags.jsonl` into each validation run folder (hash-covered). Held-out tables are not opened.
+
+**Result (99 validation runs, 85 finished, oracle v0 unaudited, thresholds not tuned):**
+
+| Rule | Oracle check | TP | FP | FN | Precision | Recall |
+|---|---|---|---|---|---|---|
+| columns_lost | C1 | 44 | 0 | 1 | 1.00 | 0.98 |
+| tokens_lost | C2 | 14 | 0 | 21 | 1.00 | 0.40 |
+| dates_unparsed | C3 | 2 | 0 | 0 | 1.00 | 1.00 |
+| rows_lost | C4 | 0 | 0 | 0 | none | none |
+| date_text_stripped | C5 | 10 | 0 | 0 | 1.00 | 1.00 |
+
+**Read this carefully.**
+- The detector uses the oracle's own logic at the step where damage happens, so high agreement is partly by construction. It is not evidence of accuracy on unseen faults.
+- The 21 C2 misses are mostly time-like text (for example `00:00:00`) that DEVA turns into numbers. No cell becomes empty, so the step-level rule cannot see it, while oracle v0 counts it as "entries lost". This is a possible oracle problem, listed for the two reviewers. The detector was not tuned to match it.
+- C4 has no cases in validation, so it is untested here.
+
+**Check:** `python -m unittest discover -s tests -t .` (90 pass), `python -m silentguard.deva_eval.verify` (198 of 198 fine). Report: `experiments/deva/reports/detector_v1_validation.csv`. Rerun: `python -m silentguard.deva_eval.detector` (about 10 minutes).
+
+**Still open:** reviewers fill `audit.csv`; decide whether C2 should count time-text conversion; C6/C7 rules; trust score and breaker (Day 9); thresholds freeze before held-out.
