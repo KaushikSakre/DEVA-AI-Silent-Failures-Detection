@@ -59,7 +59,7 @@ The project's contribution (typed operators, validation checks, entropy-based tr
 | Evaluation harness | Core built: records, InfiAgent-DABench scorer, measures. Test: `python -m unittest discover -s tests -t .` |
 | Agent | Plain agent (A0) and runner built; 50-task DABench pilot (records 05, 06) |
 | Checks | First version: DEVA steps and lost conversions (record 07) |
-| DEVA tool-level evaluation | `silentguard/deva_eval/` built: stage, tracer, harness, oracle v0 (unaudited). First pass on 40 base tables done, now including Online Retail `.xlsx` (record 09, D32); `env.json` and probes F8/F9 added 2026-12-18. Injector, detector, breaker, metrics not built |
+| DEVA tool-level evaluation | `silentguard/deva_eval/` built: stage, tracer, harness, oracle v0 (unaudited). First pass on 40 base tables done, now including Online Retail `.xlsx` (record 09, D32); `env.json` and probes F8/F9 added 2026-12-18. Injector built (D34). Detector v1 built for C1-C5 and scored on validation (D35, 2026-12-19). Trust score, breaker, metrics not built |
 | Monitor, breaker, full experiments | Not started |
 | Model providers | Groq and/or Gemini (user, 2026-12-11). Groq key is in `.env` (name `groq_api`); no Gemini key |
 
