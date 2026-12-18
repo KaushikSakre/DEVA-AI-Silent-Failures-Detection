@@ -73,9 +73,10 @@ def cells_changed(before: pd.DataFrame, after: pd.DataFrame):
 class Trace:
     """Collects one record per step. `cumulative_trust` starts at 1 and falls as information is lost."""
 
-    def __init__(self, tool: str, trust: float = 1.0, first_step: int = 1):
+    def __init__(self, tool: str, trust: float = 1.0, first_step: int = 1, on_step=None):
         # Pass the previous tool's trust and last step number so they carry over from tool to tool.
         self.tool, self.steps, self.trust, self.first_step = tool, [], trust, first_step
+        self.on_step = on_step    # optional hook(tool, step, name, before, after); a detector or breaker plugs in here
         self.last_output = None   # table the previous step returned (to spot the hidden duplicate step)
 
     def add(self, name: str, before: pd.DataFrame, after: pd.DataFrame, seconds: float) -> None:
@@ -86,6 +87,8 @@ class Trace:
                            "columns_lost": [str(c) for c in before.columns if c not in after.columns],
                            "cells_changed": cells_changed(before, after), "info_loss": round(loss, 6), "cumulative_trust": round(self.trust, 6),
                            "seconds": round(seconds, 4)})
+        if self.on_step is not None:
+            self.on_step(self.tool, self.steps[-1]["step"], name, before, after)
 
 
 @contextmanager
