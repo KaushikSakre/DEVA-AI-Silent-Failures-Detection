@@ -70,6 +70,26 @@ def examples(check: dict, run: dict) -> list:
     return out
 
 
+def injected_items(manifest) -> list:
+    """Day 8: harmful checks on injected VALIDATION copies that the base table did not have.
+
+    One example per (fault, check) pair, the first by table id, so the sheet reaches about 30 rows. The fault
+    name is used only to pick examples; it is not written in the sheet or the evidence file."""
+    chosen, seen = [], set()
+    for folder in sorted(RUNS.glob("inj-*-off")):
+        oracle = json.loads((folder / "oracle.json").read_text(encoding="utf-8"))
+        row = manifest.loc[oracle["table_id"]]
+        if row["split"] != "validation":
+            continue
+        base = json.loads((RUNS / f"{row['base_id']}-off" / "oracle.json").read_text(encoding="utf-8"))
+        had = {c["check"] for c in base["checks"] if c["harmful"]}
+        for check in oracle["checks"]:
+            if check["harmful"] and check["check"] not in had and (row["fault"], check["check"]) not in seen:
+                seen.add((row["fault"], check["check"]))
+                chosen.append((folder, oracle, check))
+    return chosen
+
+
 def main() -> None:
     manifest = pd.read_csv(MANIFEST).set_index("table_id")
     old = pd.read_csv(AUDIT, dtype=str).set_index("audit_id") if AUDIT.exists() else None
@@ -94,6 +114,18 @@ def main() -> None:
                 lines = examples(raw_check, run) if raw_check else ["- (nothing flagged; check that DEVA really did no harm)"]
             notes.append(f"## {audit_id}  {table_id}  {manifest.loc[table_id, 'base_table']}  {check}\n"
                          f"Oracle: {text}. Status: {run['status']}.\n" + "\n".join(lines) + "\n")
+    for folder, oracle, check in injected_items(manifest):
+        run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+        table_id, audit_id, text = oracle["table_id"], f"A{len(rows) + 1:02d}", summary(check)
+        rows.append({"audit_id": audit_id, "run_id": oracle["run_id"], "table_id": table_id,
+                     "base_table": manifest.loc[table_id, "base_table"], "check": check["check"],
+                     "oracle_harmful": True, "oracle_disclosed": check["disclosed"], "oracle_summary": text,
+                     **{c: "" for c in REVIEW}})
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            lines = examples(check, run)
+        notes.append(f"## {audit_id}  {table_id}  {manifest.loc[table_id, 'base_table']}  {check['check']}\n"
+                     f"Oracle: {text}. Status: {run['status']}.\n" + "\n".join(lines) + "\n")
     table = pd.DataFrame(rows, columns=COLUMNS)
     if old is not None:                                      # keep reviewers' answers if the sheet is rebuilt
         for column in REVIEW:
