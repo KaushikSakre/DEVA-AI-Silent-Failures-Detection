@@ -14,7 +14,7 @@ One file, one section per day, newest at the bottom. Plan: [Final_plan.md](Final
 | 4 | Audit of flagged steps | Sheet built; **reviewers have not answered** |
 | 5 | Fault injector, injected benchmark | Done: 158 copies |
 | 6 | Full tool-level run, breaker off | Done and verified |
-| 7 | Buffer: fix crashes and missing records | In progress |
+| 7 | Buffer: fix crashes and missing records | Done: nothing to repair; checksum gap fixed; `verify.py` added |
 | 8–14 | Detector, metrics, trust score, breaker, ablation, agent level, write-up | Not started |
 
 ---
@@ -85,13 +85,13 @@ Raw injected harm mostly reflects damage the base table already had. New harm co
 
 Date, token and date-strip damage can never be "disclosed": DEVA's report has no field for it (D30). The 14 crashes are DEVA's own loud errors (10 boolean-column subtraction, 4 "no columns to parse"); none are harness errors.
 
-## Day 7 (18 Dec) — buffer day, in progress
+## Day 7 (18 Dec) — buffer day, done
 
 - **No crashed or missing runs to repair.** All 198 runs have complete records; nothing needed re-running.
 - **New `verify.py`** (`python -m silentguard.deva_eval.verify`): checks each run has its four files, every hash matches, the input matches the manifest, finished runs have both saved files. First pass: 198 of 198 fine.
-- **Gap found and fixed.** `SHA256SUMS` was written before `oracle.json`, so the oracle's labels were not hash-protected. The oracle now rewrites the checksums after writing `oracle.json`, and `verify.py` requires it. The oracle is being re-run over the 198 saved runs (no DEVA calls) to add the missing hashes; its totals must equal Day 6's (14 and 77 silent failures).
+- **Gap found and fixed.** `SHA256SUMS` was written before `oracle.json`, so the oracle's labels were not hash-protected. The oracle now rewrites the checksums after writing `oracle.json`, and `verify.py` requires it. The oracle was re-run over the 198 saved runs (no DEVA calls) to add the missing hashes. Totals are identical to Day 6: base 40 runs, 32 with harm, 14 silent; injected 158 runs, 137 with harm, 77 silent.
 - Timing note: the slowest runs are Online Retail `.xlsx` copies (up to about 9.5 minutes for one).
-- **Still to do today:** confirm the re-run totals are unchanged, then run `verify.py` again and write the result here.
+- **Result:** `verify.py` after the re-run: 198 of 198 fine, with `oracle.json` now covered by every `SHA256SUMS`. 82 tests pass. No DEVA file changed. Day 7 closed; nothing was left to repair, so no run was repeated.
 
 ## Open items across all days
 
