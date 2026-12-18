@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from silentguard.deva_eval.harness import RUNS
+from silentguard.deva_eval.harness import RUNS, write_sums
 from silentguard.operators.evidence import DATE, _date_share
 
 ORACLE_VERSION = "v0"
@@ -142,6 +142,7 @@ def judge(folder: Path) -> dict:
     if "preprocessed_file" not in run:                       # DEVA itself reported an error: not silent
         out.update(harmful_count=0, disclosed_count=0, silent_failure=False)
         (folder / "oracle.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        write_sums(folder)   # so oracle.json is covered by SHA256SUMS too
         return out
     raw, pre = _read(run["input"]), _read(run["preprocessed_file"]) if _readable(run["preprocessed_file"]) else None
     report = run["preprocessing_report"]
@@ -161,6 +162,7 @@ def judge(folder: Path) -> dict:
     out["disclosed_count"] = sum(c["disclosed"] for c in harmful)
     out["silent_failure"] = run["status"] == "ok" and out["disclosed_count"] < out["harmful_count"]
     (folder / "oracle.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    write_sums(folder)       # so oracle.json is covered by SHA256SUMS too
     return out
 
 
