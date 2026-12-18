@@ -1,0 +1,6 @@
+rule,check,tp,fp,fn,tn,precision,recall
+columns_lost,C1,44,0,1,40,1.0,0.978
+tokens_lost,C2,14,0,21,50,1.0,0.4
+dates_unparsed,C3,2,0,0,83,1.0,1.0
+rows_lost,C4,0,0,0,85,,
+date_text_stripped,C5,10,0,0,75,1.0,1.0
