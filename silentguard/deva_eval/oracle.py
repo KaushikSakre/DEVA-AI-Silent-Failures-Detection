@@ -143,9 +143,9 @@ def judge(folder: Path) -> dict:
         out.update(harmful_count=0, disclosed_count=0, silent_failure=False)
         (folder / "oracle.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
         return out
-    raw, pre = pd.read_csv(run["input"]), pd.read_csv(run["preprocessed_file"]) if _readable(run["preprocessed_file"]) else None
+    raw, pre = _read(run["input"]), _read(run["preprocessed_file"]) if _readable(run["preprocessed_file"]) else None
     report = run["preprocessing_report"]
-    eng = pd.read_csv(run["engineered_file"]) if "engineered_file" in run and _readable(run["engineered_file"]) else None
+    eng = _read(run["engineered_file"]) if "engineered_file" in run and _readable(run["engineered_file"]) else None
     inline = [s for s in steps if s["name"].startswith("drop_duplicates")]
     dupes = sum(s["before"]["rows"] - s["after"]["rows"] for s in inline)
     pre_steps = [s for s in steps if s["tool"] == "preprocessing"]
@@ -164,9 +164,14 @@ def judge(folder: Path) -> dict:
     return out
 
 
+def _read(path) -> pd.DataFrame:
+    """Read a table the way DEVA does: .xlsx with read_excel, everything else as CSV."""
+    return pd.read_excel(path) if str(path).lower().endswith(".xlsx") else pd.read_csv(path)
+
+
 def _readable(path) -> bool:
     try:
-        pd.read_csv(path)
+        _read(path)
         return True
     except Exception:       # an empty saved file (no columns) counts as unreadable
         return False
