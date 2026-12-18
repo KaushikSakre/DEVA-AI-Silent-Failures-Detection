@@ -1,0 +1,9 @@
+# Detector thresholds, version v1 (draft). Tuned on VALIDATION tables only.
+# Freeze and hash this file before any held-out run (plan, section 5.2). Changes go in docs/decisions.md.
+tokens_lost_share: 0.0      # serious if more than this share of a column's entries turn empty on conversion
+rows_lost_share: 0.01       # serious if one step removes more than this share of rows (not exact duplicates)
+date_min_share: 0.5         # a text column is date-like if at least this share looks like a date
+date_parse_rate: 0.95       # serious if fewer of its entries parse as dates than this
+strip_min_share: 0.8        # a column was a date column if at least this share looked like dates
+clip_minor_share: 0.01      # clipping up to this share of cells is only a minor flag
+impute_minor_share: 0.05    # filling up to this share of cells is only a minor flag
