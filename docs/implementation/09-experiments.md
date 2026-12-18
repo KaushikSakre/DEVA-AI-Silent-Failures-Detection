@@ -1,6 +1,6 @@
 # 09 — Experiments
 
-Status: **tool-level run started (first pass, breaker off, base tables only)**. Plan: [PLAN.md](../PLAN.md), phase 8. Needs: model access and parts 03–08.
+Status: **tool-level run started (breaker off, base tables only); Day 1-3 of the final plan caught up on 2026-12-18**. Plan: [PLAN.md](../PLAN.md), phase 8. Needs: model access and parts 03–08.
 
 ## Why
 Shows how much each part of the system contributes.
@@ -62,7 +62,25 @@ C2, C3 and C5 can never be disclosed because DEVA's report has no field for them
 
 **Errors in the first oracle version, found and fixed before this pass:** missing-value counts ignored the text "nan" DEVA creates (7 false C7 flags); an empty saved file counted as 33 of 33 rows lost (false C4). A failing test also showed `N/A` cannot be an injected token (D29).
 
-**Still open:** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
+### Day 1-3 catch-up, 2026-12-18
+A check against the schedule found these gaps; each is now closed except where noted.
+
+| Plan item | Was | Now |
+|---|---|---|
+| `env.json` (versions, DEVA files unchanged, commit) | missing | `silentguard/deva_eval/env.py` writes `experiments/deva/env.json`: 21 of 22 baseline files match, the one that differs is our own root `README.md`; Python 3.13 (DEVA asks for <3.13, tools are called directly, no crewai) |
+| Excel input (Online Retail `.xlsx`) | left out; record said "not on disk" | it is on disk. `stage.py` now includes a 20,000-row sample; the oracle reads `.xlsx` (D32). Re-run: 40 tables, 37 finished, 3 crashed, 32 with harm, 14 silent failures |
+| Probe F8 on an `.xlsx` with a datetime column | not done | `probes.py`: reported `final_shape` `[60, 3]`, saved file has `[60, 4]` (the datetime column is kept but not counted). **Confirmed on a controlled input.** Also seen naturally: Online Retail run base-22 has a C6 mismatch (reported engineered shape `[19994, 7]`, saved `[19994, 8]`) |
+| Probe F9 (report contract) | not done | `probes.py`: the preprocessing task requires `missing_values_handled`, `transformations_applied` and `dataset_preview`, but the tool does not return them (it returns `preview`, `preprocessing_steps`, `final_missing_values`, `columns`, `datetime_columns`, `message`). DEVA's regex parser then fills `missing_values_handled` with **0** when the field is absent. Feature engineering's keys all match. This is the tool-to-task mismatch only; the LLM rewrite itself needs Level B |
+| `DES=+2006261.csv` all columns dropped | shown in a coursework script only | reproduced through the harness and oracle (`experiments/runs/deva_eval_probes/`, local): 6 columns become 0, message "completed successfully", feature engineering errors. The oracle marks C1 as disclosed (column names are listed), so it is not counted as silent at the preprocessing step |
+| Re-run P01-P14 | earlier log only | not re-run today; `experiments/logs/deva_probe_results.json` stands as development evidence |
+
+New checks: `tests/test_deva_eval.py` now has 14 tests (an `.xlsx` through harness and oracle; F8). All 74 tests pass.
+
+**Results of the re-run (oracle v0, still unaudited):** C1 23 runs (all disclosed), C2 10 (0 disclosed; new: Online Retail `InvoiceNo` and `StockCode` codes turned empty), C5 5 (0), C6 3 (0), silent failures 14 of 40. Not a headline number.
+
+**Still open from Days 1-3:** owners for workstreams A-D and the two audit reviewers (people decisions, not mine); P01-P14 re-run on this machine; Drug Reviews table (not on disk). The Day 4 audit of 30 flagged steps has not started.
+
+**Still open (first pass):** two-person audit of 30 flagged steps; fault injector and about 150 injected copies; detector severity levels and thresholds; breaker on vs off; metrics, confidence intervals and `verify.py`; the probes F8/F9; agent level (needs an LLM). Original `deva_ai/` files are unchanged (git clean; 21 of 22 baseline hashes match, the 22nd is our own root README).
 
 ## Still open
 - Agree on the protocol, build the DEVA collector and references, label outcomes and regenerate the paper tables. The broader comparisons below remain separate.
