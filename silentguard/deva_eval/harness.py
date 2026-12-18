@@ -88,10 +88,11 @@ def write_sums(folder: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("table_id", help="id from experiments/deva/manifest.csv (base-03), or 'all'")
+    parser.add_argument("table_id", help="id from experiments/deva/manifest.csv (base-03), 'all', or 'injected' (inj-* only)")
     args = parser.parse_args()
     manifest = pd.read_csv(MANIFEST).set_index("table_id")
-    for table_id in (manifest.index if args.table_id == "all" else [args.table_id]):
+    ids = {"all": list(manifest.index), "injected": [i for i in manifest.index if i.startswith("inj-")]}
+    for table_id in ids.get(args.table_id, [args.table_id]):
         row = manifest.loc[table_id]
         try:
             record = run_table(table_id, ROOT / row["local_path"], f"{table_id}-off")
