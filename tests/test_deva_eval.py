@@ -168,5 +168,23 @@ class InjectTests(unittest.TestCase):
         self.assertTrue(applicable(self.table(), "date_swap"))
 
 
+class VerifyTests(unittest.TestCase):
+    def test_changed_file_and_missing_file_are_caught(self):
+        from silentguard.deva_eval.harness import sha256
+        from silentguard.deva_eval.verify import check_run
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "t.csv"
+            base().to_csv(source, index=False)
+            run_table("t", source, "t-off", runs_dir=Path(folder) / "runs")
+            judge(Path(folder) / "runs" / "t-off")
+            runs = Path(folder) / "runs"
+            self.assertEqual(check_run("t", sha256(source), source, runs), [])
+            (runs / "t-off" / "steps.jsonl").write_text("tampered", encoding="utf-8")
+            self.assertIn("hash differs: steps.jsonl", check_run("t", sha256(source), source, runs))
+            (runs / "t-off" / "oracle.json").unlink()
+            self.assertIn("missing oracle.json", check_run("t", sha256(source), source, runs))
+            self.assertIn("no run folder", check_run("none", sha256(source), source, runs))
+
+
 if __name__ == "__main__":
     unittest.main()
