@@ -17,6 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 DABENCH = ROOT / "raw" / "InfiAgent_DABench" / "da-dev-tables"
 PAYMENTS = ROOT / "raw" / "DABStep" / "context" / "payments.csv"
+RETAIL = ROOT / "raw" / "_extracted" / "UCI_OnlineRetail" / "Online Retail.xlsx"   # the only .xlsx input
 LOCAL = ROOT / "experiments" / "runs" / "deva_eval" / "base"   # sampled copies (local only, not in git)
 MANIFEST = ROOT / "experiments" / "deva" / "manifest.csv"
 
@@ -36,7 +37,7 @@ def profile(path: Path, source: str, note: str) -> dict:
     """Read a table the way DEVA does (plain pd.read_csv). Report why it cannot be used, if so."""
     row = {"base_table": path.name, "source": source, "licence_note": note, "path": path, "usable": False}
     try:
-        table = pd.read_csv(path)
+        table = pd.read_excel(path) if path.suffix == ".xlsx" else pd.read_csv(path)
     except Exception as exc:
         row["reason"] = f"DEVA's reader fails: {type(exc).__name__}"
         return row
@@ -49,11 +50,12 @@ def profile(path: Path, source: str, note: str) -> dict:
 
 
 def choose(candidates: list) -> list:
-    """Pick TARGET tables. Payments is always kept (a different source); the rest are DABench,
+    """Pick TARGET tables. Payments and Online Retail are always kept (different sources); the rest are DABench,
     spread across small / medium / large by seeded random choice."""
     usable = [c for c in candidates if c["usable"]]
-    fixed = [c for c in usable if c["source"] == "DABStep payments"]
-    bench = sorted((c for c in usable if c["source"] != "DABStep payments"), key=lambda c: c["rows"])
+    other = ("DABStep payments", "UCI Online Retail")
+    fixed = [c for c in usable if c["source"] in other]
+    bench = sorted((c for c in usable if c["source"] not in other), key=lambda c: c["rows"])
     need = TARGET - len(fixed)
     if len(bench) <= need:
         return fixed + bench
@@ -80,13 +82,15 @@ def split(chosen: list) -> None:
 
 def materialise(item: dict) -> None:
     """Sample big tables (seeded) into a local copy; otherwise point at the original file."""
-    if item["rows"] <= ROW_CAP and item["source"] != "DABStep payments":
+    if item["rows"] <= ROW_CAP and item["source"] not in ("DABStep payments", "UCI Online Retail"):
         item.update(local_path=str(item["path"]), sample_rule="whole table")
         return
     LOCAL.mkdir(parents=True, exist_ok=True)
-    table = pd.read_csv(item["path"]).sample(n=min(ROW_CAP, item["rows"]), random_state=SEED)
+    is_excel = item["path"].suffix == ".xlsx"
+    table = (pd.read_excel(item["path"]) if is_excel else pd.read_csv(item["path"])).sample(
+        n=min(ROW_CAP, item["rows"]), random_state=SEED)
     out = LOCAL / item["base_table"]
-    table.to_csv(out, index=False)
+    table.to_excel(out, index=False) if is_excel else table.to_csv(out, index=False)
     item.update(rows=len(table), local_path=str(out),
                 sample_rule=f"random {len(table)} rows, seed {SEED}")
 
@@ -101,6 +105,9 @@ def main() -> None:
         item = profile(head, "DABStep payments", "CC BY 4.0")
         item["base_table"] = "payments.csv"
         candidates.append(item)
+    if RETAIL.exists():
+        # Excel input (DEVA reads .xlsx too). Read once; materialise() samples it to 20,000 rows.
+        candidates.append(profile(RETAIL, "UCI Online Retail", "CC BY 4.0"))
     for bad in (c for c in candidates if not c["usable"]):
         print("not used:", bad["base_table"], "-", bad.get("reason"))
 
