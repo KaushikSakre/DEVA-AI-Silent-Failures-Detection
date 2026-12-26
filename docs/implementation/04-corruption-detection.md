@@ -1,6 +1,6 @@
 # 04 — Corruption detection
 
-Status: **not started**. Plan: [PLAN.md](../PLAN.md), phase 3. Needs: no model access.
+Status: **cell-level detection started on 2026-12-26 (end of file); AutoVal work not started**. Plan: [PLAN.md](../PLAN.md), phase 3. Needs: no model access.
 
 ## Why
 Answers research question 2 and gives our first measured numbers. AutoVal is the published method to compare with.
@@ -26,3 +26,22 @@ None yet.
 ## Still open
 - The Assignment 3 train/validation/test split differs from AutoVal's batch-by-batch protocol; use AutoVal's for comparison
 - Flights licence is unconfirmed
+
+## 2026-12-26: cell-level detection for the paper comparison (D36-D38)
+
+**Why.** The professor asked for a journal base paper with comparable results. GIDCL reports cell-level precision, recall and F1 on public dirty/clean tables, so we detect wrong cells on the same tables without labels, a model or a GPU. Plan: [final-paper-plan.md](../final-paper-plan.md).
+
+**Files.** `silentguard/checks/cell_errors.py` (six rules, reads only the dirty table), `silentguard/evaluation/cell_detection.py` (scorer), `tests/test_cell_detection.py`. Data in `raw/Raha_benchmarks/` (local, from the Raha repository).
+
+**Check.** `python -m unittest tests.test_cell_detection`, then `python -m silentguard.evaluation.cell_detection dev`. Report: `experiments/deva/reports/cell_detection_dev.json`.
+
+**Results, development tables only. The rules were adjusted after looking at these tables, so these are not test scores.**
+
+| Table | Precision | Recall | F1 | First version F1 |
+|---|---|---|---|---|
+| Hospital | 0.50 | 0.98 | 0.66 | 0.28 |
+| Beers | 0.89 | 0.99 | 0.94 | 0.41 |
+
+Two changes made the difference: blanks in a column that is at least 90% blank are not errors, and a new rule flags numbers written with mixed units. Hospital precision is held down partly by 227 blank cells that are blank in the clean table too.
+
+**Still open.** Ablation table; freeze the rules; single run on Flights and Rayyan (not opened or scored so far).
