@@ -108,3 +108,10 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 3. ~~Add flags from injected copies to the audit sheet~~ Done on Day 8 (30 rows). Also ask reviewers whether time-text turned into numbers counts as C2.
 4. Day 8 onward: detector, metrics with confidence intervals, trust score, breaker, ablation, agent level (needs an LLM), write-up.
 5. Re-run P01–P14 on this machine; Drug Reviews table is not on disk.
+
+## 26 Dec — paper plan and first comparable result
+
+- Professor: one journal base paper, comparable metrics and methods, wrap up quickly. Any conference is acceptable.
+- Chose GIDCL as base paper (proposed) and wrote [final-paper-plan.md](final-paper-plan.md).
+- Built a label-free cell error detector and its scorer. Development tables: Hospital F1 0.66, Beers F1 0.94 (tuned on these, so not test results). GIDCL reports 0.98 and 0.99.
+- Flights and Rayyan are kept unopened for one final run.
