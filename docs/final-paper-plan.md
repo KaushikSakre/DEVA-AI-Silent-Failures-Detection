@@ -2,7 +2,7 @@
 
 Written 2026-12-26. Replaces the scope of [Final_plan.md](Final_plan.md) for the conference paper. **Professor's approval is still needed** (base paper, two new datasets sources, narrower title).
 
-**Since 2026-12-27 (D43) there are two papers.** This plan is for the cell-detection paper. E2 and E3 below belong to the DEVA paper, which has base paper Kumar (*Information*, 2026).
+**Since 2026-12-27 (D43) there are two studies; one paper or two is not decided.** This plan is for cell detection. E2 and E3 below belong to the DEVA study, which has base paper Kumar (*Information*, 2026).
 
 ## 1. The paper in one line
 
