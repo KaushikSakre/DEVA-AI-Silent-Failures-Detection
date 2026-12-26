@@ -96,7 +96,7 @@ def score(flagged: set, errors: set) -> dict:
             "precision": precision, "recall": recall, "f1": f1}
 
 
-def measure(system: System, rows: list, repeats: int = REPEATS) -> tuple:
+def measure(system: System, rows: list, repeats: int = REPEATS, memory: bool = True) -> tuple:
     """Flagged cells and what they cost: median seconds, then peak memory in a separate run,
     because tracing memory slows the code down. The system gets its own copy of the table."""
     times = []
@@ -105,11 +105,13 @@ def measure(system: System, rows: list, repeats: int = REPEATS) -> tuple:
         started = time.perf_counter()
         flagged = set(system.detect(table))
         times.append(time.perf_counter() - started)
-    tracemalloc.start()
-    system.detect([list(row) for row in rows])
-    peak = tracemalloc.get_traced_memory()[1]
-    tracemalloc.stop()
-    return flagged, {"seconds": round(statistics.median(times), 3), "peak_mb": round(peak / 2**20, 1),
+    peak_mb = None   # not measured: tracing slows large tables too much
+    if memory:
+        tracemalloc.start()
+        system.detect([list(row) for row in rows])
+        peak_mb = round(tracemalloc.get_traced_memory()[1] / 2**20, 1)
+        tracemalloc.stop()
+    return flagged, {"seconds": round(statistics.median(times), 3), "peak_mb": peak_mb,
                      "labelled_rows": system.labelled_rows, "model": system.model, "gpu": system.gpu}
 
 
@@ -120,12 +122,12 @@ def load(name: str) -> tuple:
 
 
 def run(split: str, systems: dict = SYSTEMS, repeats: int = REPEATS,
-        save: Callable = None) -> list:
+        save: Callable = None, memory: bool = True) -> list:
     results = []
     for name in SPLITS[split]:
         dirty, errors = load(name)
         for method, system in systems.items():
-            flagged, cost = measure(system, dirty, repeats)
+            flagged, cost = measure(system, dirty, repeats, memory)
             results.append({"split": split, "dataset": name, "method": method, "rows": len(dirty),
                             **score(flagged, errors), **cost})
             print(name, method, "done", cost["seconds"], "s", flush=True)
@@ -166,7 +168,7 @@ def main(split: str) -> None:
                   "repeats": repeats, "results": results}
         path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
-    results = run(split, systems, repeats, save)
+    results = run(split, systems, repeats, save, memory=split != "unseen")
     for r in results:
         print(f"{r['dataset']:9s} {r['method']:19s} P={_show(r['precision'])} R={_show(r['recall'])} "
               f"F1={_show(r['f1'])} seconds={r['seconds']:.3f} peak_mb={r['peak_mb']}")
