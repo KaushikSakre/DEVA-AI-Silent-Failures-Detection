@@ -118,3 +118,11 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 - The evaluator now grades any cell-level detector and measures cost: under 0.5 s per development table, against 398 s and 876 s of detection time in GIDCL (different hardware). DEVA is now optional (D39).
 - Improved and froze the detector (D40). Development F1: Hospital 0.95, Beers 0.98 (tuned on these tables). Test run not done yet.
 - Single test run: Flights F1 0.65, Rayyan 0.06, against 0.96 and 0.90 for GIDCL. The rules do not carry over to unseen tables (D41).
+- Built version 2, developed on those four tables, froze it, and started one run on Tax and IMDB (D42).
+
+## 27 Dec — unseen results and two papers
+
+- The 26 Dec unseen run had stopped before version 1 on IMDB; ran that one score with the same frozen code.
+- F1 on Tax: 0.06 (version 2), 0.03 (version 1), against 0.98 for GIDCL. On IMDB: 0.17 and 0.20, against 0.88. Neither version carries over to new tables.
+- Rechecked the 108 saved dev, test and seen scores: all reproduce. 107 tests pass.
+- Two separate papers (D43): DEVA with base paper Kumar, cell detection with GIDCL. The professor has not yet confirmed.
