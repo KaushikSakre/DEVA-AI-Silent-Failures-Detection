@@ -125,4 +125,4 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 - The 26 Dec unseen run had stopped before version 1 on IMDB; ran that one score with the same frozen code.
 - F1 on Tax: 0.06 (version 2), 0.03 (version 1), against 0.98 for GIDCL. On IMDB: 0.17 and 0.20, against 0.88. Neither version carries over to new tables.
 - Rechecked the 108 saved dev, test and seen scores: all reproduce. 107 tests pass.
-- Two separate papers (D43): DEVA with base paper Kumar, cell detection with GIDCL. The professor has not yet confirmed.
+- Two studies (D43): DEVA with base paper Kumar, cell detection with GIDCL. One paper or two is not decided, and the professor has not yet confirmed.
