@@ -33,6 +33,7 @@ DATA = ROOT / "raw" / "Raha_benchmarks"
 REPORTS = ROOT / "experiments" / "deva" / "reports"
 SPLITS = {"dev": ("hospital", "beers"), "test": ("flights", "rayyan")}
 REPEATS = 3
+FROZEN = ROOT / "experiments" / "deva" / "cell_detector_frozen.json"
 
 
 class System(NamedTuple):
@@ -127,15 +128,21 @@ def read_cells(path: Path) -> set:
         return {(int(row[0]), int(row[1])) for row in csv.reader(handle) if row}
 
 
+def detector_hash() -> str:
+    code = Path(cell_errors.__file__).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(code).hexdigest()
+
+
 def _show(value) -> str:
     return "-" if value is None else format(value, ".2f")
 
 
 def main(split: str) -> None:
+    if split == "test" and detector_hash() != json.loads(FROZEN.read_text())["detector_sha256"]:
+        raise SystemExit("the detector changed since it was frozen; test tables not scored")
     results = run(split)
     REPORTS.mkdir(parents=True, exist_ok=True)
-    code = Path(cell_errors.__file__).read_bytes().replace(b"\r\n", b"\n")
-    report = {"detector_sha256": hashlib.sha256(code).hexdigest(), "python": platform.python_version(),
+    report = {"detector_sha256": detector_hash(), "python": platform.python_version(),
               "machine": platform.processor(), "repeats": REPEATS, "results": results}
     path = REPORTS / f"cell_detection_{split}.json"
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
