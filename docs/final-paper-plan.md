@@ -2,6 +2,8 @@
 
 Written 2026-12-26. Replaces the scope of [Final_plan.md](Final_plan.md) for the conference paper. **Professor's approval is still needed** (base paper, two new datasets sources, narrower title).
 
+**Since 2026-12-27 (D43) there are two papers.** This plan is for the cell-detection paper. E2 and E3 below belong to the DEVA paper, which has base paper Kumar (*Information*, 2026).
+
 ## 1. The paper in one line
 
 Silent data errors in automated data preprocessing: detect them without a GPU, an LLM or labelled rows, and measure how much a preprocessing tool (DEVA) adds or hides.
@@ -49,12 +51,21 @@ Differences to state in the paper: GIDCL uses 20 labelled rows and we use none; 
 
 The detector does not carry over to unseen tables: it is no better than flagging blank cells. Report this as it is.
 
+### Unseen scores (Tax and IMDB, both versions frozen, one run each)
+
+| Table | Version 2, P / R / F1 | Version 1, P / R / F1 | GIDCL F1 | Raha F1 (in GIDCL) |
+|---|---|---|---|---|
+| Tax | 0.07 / 0.05 / 0.06 | 0.77 / 0.02 / 0.03 | 0.98 | 0.80 |
+| IMDB | 0.10 / 0.75 / 0.17 | 0.12 / 0.67 / 0.20 | 0.88 | 0.32 |
+
+Version 2 was developed on Hospital, Beers, Flights and Rayyan (F1 0.95, 0.98, 0.75, 0.13 there, so not test scores). Neither version carries over. Run details: record 04.
+
 ### Cost (measured 2026-12-26, development tables)
 
 | Table | Ours, detection | GIDCL, detection (training + inference) |
 |---|---|---|
-| Hospital | 0.40 s | 388 s + 16 s |
-| Beers | 0.49 s | 866 s + 10 s |
+| Hospital | 0.39 s | 388 s + 16 s |
+| Beers | 0.47 s | 866 s + 10 s |
 
 Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL: its Table 9, on a server with four RTX3090 GPUs. The machines differ, so compare the order of size only.
 
@@ -63,7 +74,7 @@ Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL
 Files: the `dirty.csv` / `clean.csv` pairs in the [Raha repository](https://github.com/BigDaMa/raha/tree/master/datasets) (Apache-2.0 repository; rights to the underlying data not checked). Local in `raw/Raha_benchmarks/`.
 
 - A cell is an error when dirty and clean differ after Raha's text normalisation (unescape, collapse spaces, trim).
-- **Development:** Hospital and Beers. **Test:** Flights and Rayyan.
+- **Version 1:** developed on Hospital and Beers, tested on Flights and Rayyan. **Version 2:** developed on those four. **Unseen test for both:** Tax and IMDB, from the GIDCL repository, local in `raw/GIDCL_data/`.
 - The detector reads only the dirty table. `clean.csv` is read only by the scorer.
 - Do not open the Flights or Rayyan files by hand or score them until the detector is frozen. Run them once.
 - This Flights table (2,376 rows) is not our AutoVal Flights data.
@@ -76,7 +87,7 @@ The evaluator does not depend on the system it grades (D39). A system takes a di
 
 | | Question | Compared with | State |
 |---|---|---|---|
-| **E1** | How well do label-free rules find wrong cells? | GIDCL, Raha (published); empty-cells-only (ours) | Started |
+| **E1** | How well do label-free rules find wrong cells? | GIDCL, Raha (published); empty-cells-only (ours) | Run on all six tables; write-up open |
 | **E2** | How often does DEVA damage a table and report success? | Step detector vs audited oracle | Built, unaudited (record 09) |
 | **E3** | Given the four dirty tables, how many errors does DEVA fix, leave unreported, or make worse? | Clean tables | Not started |
 
