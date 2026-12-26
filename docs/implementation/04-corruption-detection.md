@@ -92,3 +92,13 @@ Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL
 Looked at only after the run, with no change to the detector (headers match and rows line up, so the scorer is not the cause):
 - **Rayyan.** 722 of 948 errors are dates with their parts reordered (`4/2/15` should be `2/15/04`); none was found. Most false alarms are cells blank in the clean table too, in `jounral_abbreviation`, `article_language` and `journal_issn`.
 - **Flights.** Recall is low on actual times: 390 of 1,558 and 415 of 1,351 found. These are mostly times that look valid but differ from the true one. The `dependency` rule, which should compare sources for one flight, contributes nothing (precision 0.00 alone). A likely reason is that too many values disagree to reach its 90% agreement level; this was not tested.
+
+### Version 2 (D42)
+
+**Why.** Version 1 scored 0.65 and 0.06 on unseen tables.
+
+**What.** `silentguard/checks/cell_errors_v2.py`: blanks judged by how common they are in the column; a plurality can outvote when sources disagree a lot; typo search through an index. Settings chosen on Hospital, Beers, Flights and Rayyan. Frozen in `experiments/deva/cell_detector_v2_frozen.json`.
+
+Development F1 (all four tables are now development tables): Hospital 0.95, Beers 0.98, Flights 0.75, Rayyan 0.13.
+
+**Data check.** The base paper's repository copies of these four tables are identical in text to the ones we used, so those comparisons are on the same data.
