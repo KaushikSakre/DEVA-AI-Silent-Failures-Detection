@@ -1,0 +1,15 @@
+{
+  "frozen": "2026-12-26",
+  "file": "silentguard/checks/cell_errors_v2.py",
+  "detector_sha256": "95873004fc764b246a6181a9ec619f359c9d5c0de96173a79723053b4554f5dd",
+  "tuned_on": [
+    "hospital",
+    "beers",
+    "flights",
+    "rayyan"
+  ],
+  "test": [
+    "tax",
+    "imdb"
+  ]
+}
