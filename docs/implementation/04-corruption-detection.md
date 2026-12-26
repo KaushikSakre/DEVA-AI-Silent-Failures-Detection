@@ -45,3 +45,20 @@ None yet.
 Two changes made the difference: blanks in a column that is at least 90% blank are not errors, and a new rule flags numbers written with mixed units. Hospital precision is held down partly by 227 blank cells that are blank in the clean table too.
 
 **Still open.** Ablation table; freeze the rules; single run on Flights and Rayyan (not opened or scored so far).
+
+### Cost measurement and common interface (D39)
+
+**Why.** Our scores are below the base paper, so cost is the advantage to measure first. The evaluator must work for systems other than ours.
+
+**What.** `cell_detection.py` now grades any `System` (a function from table to cells, with its labelled rows, model and GPU), or a CSV of cells from another program. It reports seconds (median of 3), peak memory (separate run), and each rule alone and taken away. No detector rule changed.
+
+| Table | Ours, detection | GIDCL, detection (training + inference) |
+|---|---|---|
+| Hospital | 0.43 s | 388 s + 16 s |
+| Beers | 0.46 s | 866 s + 10 s |
+
+Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL: its Table 9, on a server with four RTX3090 GPUs. The machines differ, so compare the order of size only.
+
+**Ablation on development tables.** `dependency` carries Hospital (F1 0.66 to 0.50 without it) and `unit` carries Beers (0.94 to 0.41). Removing `empty` raises Hospital to 0.78 and removing `shape` raises Beers to 0.98: candidates for the accuracy work, not changed yet.
+
+**Still open.** No detector other than our own variants has been run through the evaluator.
