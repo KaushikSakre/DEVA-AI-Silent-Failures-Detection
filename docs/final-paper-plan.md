@@ -33,6 +33,15 @@ Error detection, precision / recall / F1, copied from GIDCL Table 3. We did not 
 
 Differences to state in the paper: GIDCL uses 20 labelled rows and we use none; we have not confirmed whether it scores those rows; our numbers count every cell.
 
+### Cost (measured 2026-12-26, development tables)
+
+| Table | Ours, detection | GIDCL, detection (training + inference) |
+|---|---|---|
+| Hospital | 0.43 s | 388 s + 16 s |
+| Beers | 0.46 s | 866 s + 10 s |
+
+Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL: its Table 9, on a server with four RTX3090 GPUs. The machines differ, so compare the order of size only.
+
 ## 4. Data and rules
 
 Files: the `dirty.csv` / `clean.csv` pairs in the [Raha repository](https://github.com/BigDaMa/raha/tree/master/datasets) (Apache-2.0 repository; rights to the underlying data not checked). Local in `raw/Raha_benchmarks/`.
@@ -43,6 +52,10 @@ Files: the `dirty.csv` / `clean.csv` pairs in the [Raha repository](https://gith
 - Do not open the Flights or Rayyan files by hand or score them until the detector is frozen. Run them once.
 - This Flights table (2,376 rows) is not our AutoVal Flights data.
 
+## 4a. The evaluator
+
+The evaluator does not depend on the system it grades (D39). A system takes a dirty table and returns the cells it thinks are wrong. It reports precision, recall, F1, seconds, peak memory, labelled rows, model and GPU. A program in any language can be graded from a `row,column` CSV file. We may say "any cell-level error detector", not "any system". Before claiming even that, run at least one detector that is not ours through it.
+
 ## 5. Experiments
 
 | | Question | Compared with | State |
@@ -51,7 +64,7 @@ Files: the `dirty.csv` / `clean.csv` pairs in the [Raha repository](https://gith
 | **E2** | How often does DEVA damage a table and report success? | Step detector vs audited oracle | Built, unaudited (record 09) |
 | **E3** | Given the four dirty tables, how many errors does DEVA fix, leave unreported, or make worse? | Clean tables | Not started |
 
-E1 gives the comparison with the base paper. E2 and E3 are our own contribution.
+E1 is now the main experiment (D39). E2 and E3 are optional: DEVA is one possible test subject, not the centre of the paper.
 
 ## 6. Order of work
 
