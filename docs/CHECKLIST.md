@@ -107,7 +107,16 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] Grade a detector that is not ours through the same interface
 - [x] Improve accuracy on Hospital and Beers, then freeze the detector
 - [x] Single test run on Flights and Rayyan (F1 0.65 and 0.06)
+- [x] Version 2 frozen and both versions run on unseen Tax and IMDB (F1 0.06 and 0.17 for version 2)
+- [ ] Write the cell-detection paper
 - [ ] Run DEVA on the four dirty tables (E3)
+
+## Paper: DEVA silent damage and circuit breaker (D43)
+- [ ] **(team)** Professor confirms Kumar as base paper, and two papers
+- [ ] **(team)** Two reviewers fill in `experiments/deva/audit.csv` independently
+- [ ] Freeze the answer-key rules and thresholds after the review
+- [ ] Build the circuit breaker; test on validation tables
+- [ ] One run on the held-out tables, then write up
 
 ## Phase 9 — Integration and write-up
 - [x] Prepare a presenter guide for the eight menu options and final evaluation plan
@@ -171,3 +180,5 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-26 | Evaluator now grades any cell-level detector and reports cost and ablation (D39). 99 tests pass. |
 | 2026-12-26 | Detector improved and frozen (D40). Development F1: Hospital 0.95, Beers 0.98. Test tables not run. |
 | 2026-12-26 | Test run of the frozen detector: F1 0.65 Flights, 0.06 Rayyan, no better than flagging blank cells (D41). |
+| 2026-12-26 | Version 2 frozen (D42) and run on unseen Tax and IMDB; the run stopped before version 1 on IMDB. |
+| 2026-12-27 | Ran the missing score and recorded the unseen results: neither version carries over. Two separate papers (D43). |
