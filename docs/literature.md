@@ -4,6 +4,8 @@ No separate literature review document was available when this was written (2026
 
 ## Base papers
 
+**2026-12-26:** for the conference paper the proposed base paper is GIDCL (M. Yan et al., Proc. ACM Manag. Data 2(6), 2024, <https://doi.org/10.1145/3698811>). Table 3 read and copied into [final-paper-plan.md](final-paper-plan.md). The papers below are now related work.
+
 ### RADAR — primary
 H. Yan, L. Deng, Z. Wang, Y. Wang and C. Liu, "Fail Loudly: An Auditable Runtime for Agentic Data Analysis," arXiv:2609.32528, 2026. <https://arxiv.org/abs/2609.32528>
 
