@@ -40,6 +40,15 @@ Differences to state in the paper: GIDCL uses 20 labelled rows and we use none; 
 | Hospital | 0.93 | 0.97 | 0.95 |
 | Beers | 0.97 | 0.99 | 0.98 |
 
+### Our test scores (single run, 2026-12-26)
+
+| Table | Precision | Recall | F1 | Blank cells only, F1 | GIDCL F1 | Raha F1 (in GIDCL) |
+|---|---|---|---|---|---|---|
+| Flights | 0.97 | 0.49 | 0.65 | 0.64 | 0.96 | 0.89 |
+| Rayyan | 0.04 | 0.08 | 0.06 | 0.06 | 0.90 | 0.88 |
+
+The detector does not carry over to unseen tables: it is no better than flagging blank cells. Report this as it is.
+
 ### Cost (measured 2026-12-26, development tables)
 
 | Table | Ours, detection | GIDCL, detection (training + inference) |
