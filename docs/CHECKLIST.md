@@ -106,7 +106,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Cost measurement, ablation and a common interface for any cell-level detector
 - [ ] Grade a detector that is not ours through the same interface
 - [x] Improve accuracy on Hospital and Beers, then freeze the detector
-- [ ] Single test run on Flights and Rayyan
+- [x] Single test run on Flights and Rayyan (F1 0.65 and 0.06)
 - [ ] Run DEVA on the four dirty tables (E3)
 
 ## Phase 9 — Integration and write-up
@@ -170,3 +170,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-26 | Base paper changed to GIDCL (proposed); wrote `final-paper-plan.md`; built cell-level detector and scorer. Development only: F1 0.66 Hospital, 0.94 Beers; 98 tests pass. |
 | 2026-12-26 | Evaluator now grades any cell-level detector and reports cost and ablation (D39). 99 tests pass. |
 | 2026-12-26 | Detector improved and frozen (D40). Development F1: Hospital 0.95, Beers 0.98. Test tables not run. |
+| 2026-12-26 | Test run of the frozen detector: F1 0.65 Flights, 0.06 Rayyan, no better than flagging blank cells (D41). |
