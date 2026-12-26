@@ -62,3 +62,18 @@ Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL
 **Ablation on development tables.** `dependency` carries Hospital (F1 0.66 to 0.50 without it) and `unit` carries Beers (0.94 to 0.41). Removing `empty` raises Hospital to 0.78 and removing `shape` raises Beers to 0.98: candidates for the accuracy work, not changed yet.
 
 **Still open.** No detector other than our own variants has been run through the evaluator.
+
+### Accuracy work and freeze (D40)
+
+**Why.** False alarms came from three places: `516 patients` against `514 patients` counted as a typo, free text such as beer names judged by shape, and the word `empty`, which is Hospital's normal "no value".
+
+**What.** Four changes in `cell_errors.py` (D40). Variants were compared on Hospital and Beers only.
+
+| Table | Precision | Recall | F1 | F1 before |
+|---|---|---|---|---|
+| Hospital | 0.93 | 0.97 | 0.95 | 0.66 |
+| Beers | 0.97 | 0.99 | 0.98 | 0.94 |
+
+**Read with care.** These are tuned development scores. Removing `empty` and the thresholds were picked by looking at these two tables, so Flights and Rayyan may score much lower. On Beers the shape and typo rules add nothing; on Hospital `dependency` does most of the work (F1 0.66 without it).
+
+**Frozen.** Hash in `experiments/deva/cell_detector_frozen.json`; a test checks it and the scorer refuses the test tables if it differs. Flights and Rayyan have not been opened or scored.
