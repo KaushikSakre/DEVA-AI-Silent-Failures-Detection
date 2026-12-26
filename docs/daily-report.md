@@ -115,3 +115,4 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 - Chose GIDCL as base paper (proposed) and wrote [final-paper-plan.md](final-paper-plan.md).
 - Built a label-free cell error detector and its scorer. Development tables: Hospital F1 0.66, Beers F1 0.94 (tuned on these, so not test results). GIDCL reports 0.98 and 0.99.
 - Flights and Rayyan are kept unopened for one final run.
+- The evaluator now grades any cell-level detector and measures cost: under 0.5 s per development table, against 398 s and 876 s of detection time in GIDCL (different hardware). DEVA is now optional (D39).
