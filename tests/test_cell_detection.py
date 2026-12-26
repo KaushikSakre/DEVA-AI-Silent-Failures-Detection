@@ -2,7 +2,7 @@
 import unittest
 
 from silentguard.checks import cell_errors
-from silentguard.evaluation.cell_detection import normalise, score, true_errors
+from silentguard.evaluation.cell_detection import System, measure, normalise, score, true_errors
 
 
 def rules(rows):
@@ -43,6 +43,15 @@ class Scoring(unittest.TestCase):
         result = score({(0, 0), (1, 0)}, {(0, 0), (2, 0), (3, 0)})
         self.assertEqual((result["precision"], result["recall"], result["f1"]), (0.5, 1 / 3, 0.4))
         self.assertIsNone(score(set(), {(0, 0)})["precision"])
+
+    def test_any_system_can_be_measured_and_cannot_change_the_table(self):
+        def careless(rows):
+            rows[0][0] = "changed"
+            return [(0, 0), (0, 0)]
+        table = [["a"]]
+        flagged, cost = measure(System(careless, labelled_rows=20, model="x", gpu=True), table)
+        self.assertEqual((flagged, table), ({(0, 0)}, [["a"]]))
+        self.assertEqual((cost["labelled_rows"], cost["model"], cost["gpu"]), (20, "x", True))
 
     def test_errors_use_normalised_text(self):
         self.assertEqual(normalise(" a  &amp; b "), "a & b")
