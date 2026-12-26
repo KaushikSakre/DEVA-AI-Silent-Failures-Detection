@@ -33,12 +33,19 @@ Error detection, precision / recall / F1, copied from GIDCL Table 3. We did not 
 
 Differences to state in the paper: GIDCL uses 20 labelled rows and we use none; we have not confirmed whether it scores those rows; our numbers count every cell.
 
+### Our development scores (frozen detector, tuned on these tables, not test results)
+
+| Table | Precision | Recall | F1 |
+|---|---|---|---|
+| Hospital | 0.93 | 0.97 | 0.95 |
+| Beers | 0.97 | 0.99 | 0.98 |
+
 ### Cost (measured 2026-12-26, development tables)
 
 | Table | Ours, detection | GIDCL, detection (training + inference) |
 |---|---|---|
-| Hospital | 0.43 s | 388 s + 16 s |
-| Beers | 0.46 s | 866 s + 10 s |
+| Hospital | 0.40 s | 388 s + 16 s |
+| Beers | 0.49 s | 866 s + 10 s |
 
 Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL: its Table 9, on a server with four RTX3090 GPUs. The machines differ, so compare the order of size only.
 
