@@ -2,8 +2,8 @@
 import json
 import unittest
 
-from silentguard.checks import cell_errors
-from silentguard.evaluation.cell_detection import FROZEN, System, detector_hash, measure, normalise, score, true_errors
+from silentguard.checks import cell_errors, cell_errors_v2
+from silentguard.evaluation.cell_detection import FROZEN, FROZEN_V2, System, detector_hash, measure, normalise, score, true_errors
 
 
 def rules(rows):
@@ -49,6 +49,33 @@ class CellRules(unittest.TestCase):
 
     def test_clean_table_has_no_flags(self):
         self.assertEqual(cell_errors.detect([["a", "x"]] * 10 + [["b", "y"]] * 10), set())
+
+
+class CellRulesV2(unittest.TestCase):
+    def test_common_blanks_are_normal_rare_ones_are_not(self):
+        rows = [["", ""]] * 4 + [["x", "y"]] * 95 + [["x", ""]]
+        self.assertEqual(cell_errors_v2.detect_by_rule(rows)["empty"], {(r, c) for r in range(4) for c in (0, 1)}
+                         | {(99, 1)})
+        half = [[""]] * 5 + [["x"]] * 5
+        self.assertEqual(cell_errors_v2.detect_by_rule(half)["empty"], set())
+
+    def test_sources_that_disagree_are_outvoted_by_the_plurality(self):
+        rows = []
+        for flight in range(60):
+            right = f"{flight}:00"
+            rows += [[f"f{flight}", right]] * 3 + [[f"f{flight}", f"{flight}:07"],
+                                                    [f"f{flight}", f"{flight}:09"], [f"f{flight}", ""]]
+        found = cell_errors_v2.detect_by_rule(rows)["dependency"]
+        self.assertIn((3, 1), found)    # disagrees
+        self.assertIn((5, 1), found)    # missing, and the others can fill it
+        self.assertNotIn((0, 1), found)
+
+    def test_indexed_typo_search(self):
+        rows = [["boston"]] * 6 + [["bostxn"], ["bostn"], ["bosston"], ["denver"]]
+        self.assertEqual(cell_errors_v2.typo([[r[0] for r in rows]]), {(6, 0), (7, 0), (8, 0)})
+
+    def test_v2_matches_its_freeze(self):
+        self.assertEqual(detector_hash(cell_errors_v2), json.loads(FROZEN_V2.read_text())["detector_sha256"])
 
 
 class Scoring(unittest.TestCase):
