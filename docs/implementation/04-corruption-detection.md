@@ -54,8 +54,8 @@ Two changes made the difference: blanks in a column that is at least 90% blank a
 
 | Table | Ours, detection | GIDCL, detection (training + inference) |
 |---|---|---|
-| Hospital | 0.43 s | 388 s + 16 s |
-| Beers | 0.46 s | 866 s + 10 s |
+| Hospital | 0.39 s | 388 s + 16 s |
+| Beers | 0.47 s | 866 s + 10 s |
 
 Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL: its Table 9, on a server with four RTX3090 GPUs. The machines differ, so compare the order of size only.
 
@@ -102,3 +102,23 @@ Looked at only after the run, with no change to the detector (headers match and 
 Development F1 (all four tables are now development tables): Hospital 0.95, Beers 0.98, Flights 0.75, Rayyan 0.13.
 
 **Data check.** The base paper's repository copies of these four tables are identical in text to the ones we used, so those comparisons are on the same data.
+
+### Unseen test on Tax and IMDB (D42), 2026-12-26 and 27
+
+`python -m silentguard.evaluation.cell_detection unseen`. Report: `experiments/deva/reports/cell_detection_unseen.json`. Data in `raw/GIDCL_data/` (local). One run per method, seconds from a single repeat, peak memory not measured.
+
+The run stopped on 26 December before version 1 on IMDB had finished; the cause is not known. On 27 December only that missing score was run, with the same frozen code (both hashes checked), and appended to the report. Do not rerun the `unseen` command: it starts over and overwrites the report. Between the two, the error types in Tax and IMDB were looked at; no detector changed.
+
+| Table | Method | Precision | Recall | F1 | Seconds | GIDCL F1 | Raha F1 (in GIDCL) |
+|---|---|---|---|---|---|---|---|
+| Tax | version 2 | 0.07 | 0.05 | 0.06 | 373 | 0.98 | 0.80 |
+| Tax | version 1 | 0.77 | 0.02 | 0.03 | 411 | | |
+| IMDB | version 2 | 0.10 | 0.75 | 0.17 | 473 | 0.88 | 0.32 |
+| IMDB | version 1 | 0.12 | 0.67 | 0.20 | 505 | | |
+
+Flagging only blank cells finds no error on either table.
+
+**Neither version carries over to the new tables.**
+
+- About 98% of the Tax errors are in `rate` and `zip` (for example `0.0` against `0`, `01907` against `1907`). In the zip example the "dirty" value looks like the right one. We score the benchmark as published.
+- GIDCL's Table 9 gives detection training plus inference of 496 + 477 s on Tax and 1425 + 535 s on IMDB. Ours is slower on these large tables than on the small ones, and the machines differ.
