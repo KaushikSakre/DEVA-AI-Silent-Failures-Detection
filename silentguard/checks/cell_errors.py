@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 
-PLACEHOLDERS = {"", "n/a", "na", "nan", "null", "none", "empty", "unknown", "?", "-"}
+PLACEHOLDERS = {"", "n/a", "na", "nan", "null", "none", "unknown", "?", "-"}
 NUMBER = re.compile(r"[-+]?(\d+(\.\d*)?|\.\d+)")
 
 UNUSED = 0.9          # a column this empty is unused, so its blanks are not errors
@@ -22,10 +22,12 @@ ONE_UNIT = 0.9        # a unit this common is the column's unit; the others are 
 WITH_UNIT = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)\s*([^\d]*)")
 MOSTLY = 0.8          # share of numeric values that makes a column numeric
 RARE_SHAPE = 0.01     # a shape seen in less than this share of a column is rare
-DOMINANT_SHAPE = 0.9  # shapes are only judged when the common shapes cover this share
+MAIN_SHAPES = 2       # shapes are only judged in a column where this many shapes
+STRUCTURED = 0.95     # cover this share; free text such as names has many more
 COMMON = 5            # a value seen this often can be the correct form of a typo
 MIN_GROUP = 3         # rows needed before a key group can outvote one of its members
 AGREEMENT = 0.9       # share of rows that must follow their group's majority for a dependency
+OUTVOTE = 0.66        # share of a group that must agree before it outvotes a member
 KEY_REPEAT = 0.5      # share of rows that must share their key with enough others
 
 
@@ -81,9 +83,9 @@ def shape(columns: list) -> set:
         shapes = [None if _missing(v) else _shape(v) for v in col]
         counts = Counter(s for s in shapes if s is not None)
         total = sum(counts.values())
-        common = {s for s, n in counts.items() if n / total >= RARE_SHAPE}
-        if total and sum(counts[s] for s in common) / total >= DOMINANT_SHAPE:
-            found |= {(r, c) for r, s in enumerate(shapes) if s is not None and s not in common}
+        if total and sum(n for _, n in counts.most_common(MAIN_SHAPES)) / total >= STRUCTURED:
+            found |= {(r, c) for r, s in enumerate(shapes)
+                      if s is not None and counts[s] / total < RARE_SHAPE}
     return found
 
 
@@ -97,16 +99,20 @@ def _one_edit(a: str, b: str) -> bool:
     return short[i:] == long[i + 1:]
 
 
+def _letters(value: str) -> str:
+    return re.sub(r"\d+", "", value)
+
+
 def typo(columns: list) -> set:
     found = set()
     for c, col in enumerate(columns):
         counts = Counter(v for v in col if not _missing(v))
-        # Numbers one digit apart are usually both correct, so only text is compared.
+        # Numbers one digit apart are usually both correct, also inside text ("514 patients").
         common = [v for v, n in counts.items() if n >= COMMON and len(v) >= 4 and not NUMBER.fullmatch(v)]
         if not common:
             continue
         wrong = {v for v, n in counts.items() if n == 1 and len(v) >= 4 and not NUMBER.fullmatch(v)
-                 and any(_one_edit(v, good) for good in common)}
+                 and any(_one_edit(v, good) and _letters(v) != _letters(good) for good in common)}
         found |= {(r, c) for r, v in enumerate(col) if v in wrong}
     return found
 
@@ -130,7 +136,7 @@ def dependency(columns: list) -> set:
             for rows in groups:
                 value, count = Counter(col[r] for r in rows).most_common(1)[0]
                 majority += count
-                if count * 2 > len(rows):
+                if count > len(rows) * OUTVOTE:
                     odd += [(r, c) for r in rows if col[r] != value]
             if majority / covered >= AGREEMENT:
                 found.update(odd)
