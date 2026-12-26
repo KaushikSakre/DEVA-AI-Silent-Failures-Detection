@@ -1,8 +1,9 @@
 """Small hand-made tables: each rule finds its error and leaves clean cells alone."""
+import json
 import unittest
 
 from silentguard.checks import cell_errors
-from silentguard.evaluation.cell_detection import System, measure, normalise, score, true_errors
+from silentguard.evaluation.cell_detection import FROZEN, System, detector_hash, measure, normalise, score, true_errors
 
 
 def rules(rows):
@@ -29,6 +30,18 @@ class CellRules(unittest.TestCase):
         rows = [["boston", "1000"]] * 6 + [["bostxn", "1001"]]
         self.assertEqual(rules(rows)["typo"], {(6, 0)})
 
+    def test_digit_only_difference_is_not_a_typo(self):
+        rows = [["514 patients"]] * 6 + [["516 patients"], ["514 patiexts"]]
+        self.assertEqual(rules(rows)["typo"], {(7, 0)})
+
+    def test_free_text_shapes_are_not_judged(self):
+        rows = [["a"]] * 60 + [["a (9)"]] * 30 + [["9 a"]] * 30 + [["a-a"]]
+        self.assertEqual(rules(rows)["shape"], set())
+
+    def test_small_majority_does_not_outvote(self):
+        rows = [["a", "x"]] * 30 + [["b", "y"]] * 3 + [["b", "x"]] * 2
+        self.assertEqual({c for _, c in rules(rows)["dependency"]}, {0})  # column 1 is left alone
+
     def test_dependency_outvotes_one_row(self):
         rows = [["a", "x"]] * 10 + [["b", "y"]] * 9 + [["b", "x"]]
         self.assertIn((19, 1), rules(rows)["dependency"])
@@ -52,6 +65,9 @@ class Scoring(unittest.TestCase):
         flagged, cost = measure(System(careless, labelled_rows=20, model="x", gpu=True), table)
         self.assertEqual((flagged, table), ({(0, 0)}, [["a"]]))
         self.assertEqual((cost["labelled_rows"], cost["model"], cost["gpu"]), (20, "x", True))
+
+    def test_detector_matches_its_freeze(self):
+        self.assertEqual(detector_hash(), json.loads(FROZEN.read_text())["detector_sha256"])
 
     def test_errors_use_normalised_text(self):
         self.assertEqual(normalise(" a  &amp; b "), "a & b")
