@@ -1,6 +1,6 @@
 # AGENTS.md — start here
 
-Handover notes for any AI agent working in this repository. Last updated 2026-12-26.
+Handover notes for any AI agent working in this repository. Last updated 2026-12-27.
 
 ## 0. Required reading and record keeping
 
@@ -60,7 +60,8 @@ The project's contribution (typed operators, validation checks, entropy-based tr
 | Agent | Plain agent (A0) and runner built; 50-task DABench pilot (records 05, 06) |
 | Checks | First version: DEVA steps and lost conversions (record 07) |
 | DEVA tool-level evaluation | `silentguard/deva_eval/` built: stage, tracer, harness, oracle v0 (unaudited). First pass on 40 base tables done, now including Online Retail `.xlsx` (record 09, D32); `env.json` and probes F8/F9 added 2026-12-18. Injector built (D34). Detector v1 built for C1-C5 and scored on validation (D35, 2026-12-19). Trust score, breaker, metrics not built |
-| Conference paper | Plan in `docs/final-paper-plan.md` (2026-12-26, base paper GIDCL, awaiting professor). Cell-level detector frozen on 2026-12-26 (D40), tuned on Hospital and Beers. **Test run done once: F1 0.65 Flights, 0.06 Rayyan (D41). All four tables are now seen; an improved detector needs new test tables** |
+| Conference papers | Two separate papers (D43), neither base paper confirmed by the professor. (1) DEVA silent damage and circuit breaker, base paper Kumar (*Information*, 2026); needs the two-person audit and the breaker. (2) Cell detection, base paper GIDCL, plan in `docs/final-paper-plan.md`; write-up open |
+| Cell detector | Versions 1 (D40) and 2 (D42) frozen. Version 1 test: F1 0.65 Flights, 0.06 Rayyan (D41). Unseen Tax and IMDB, version 2: 0.06 and 0.17. **All six tables are now seen; an improved detector needs new test tables. Do not rerun `cell_detection unseen`, it overwrites the report** |
 | Monitor, breaker, full experiments | Not started |
 | Model providers | Groq and/or Gemini (user, 2026-12-11). Groq key is in `.env` (name `groq_api`); no Gemini key |
 
