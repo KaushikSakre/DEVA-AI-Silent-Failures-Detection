@@ -77,3 +77,18 @@ Ours: median of 3 runs on a laptop CPU, peak Python memory at most 2.1 MB. GIDCL
 **Read with care.** These are tuned development scores. Removing `empty` and the thresholds were picked by looking at these two tables, so Flights and Rayyan may score much lower. On Beers the shape and typo rules add nothing; on Hospital `dependency` does most of the work (F1 0.66 without it).
 
 **Frozen.** Hash in `experiments/deva/cell_detector_frozen.json`; a test checks it and the scorer refuses the test tables if it differs. Flights and Rayyan have not been opened or scored.
+
+### Single test run on Flights and Rayyan (D41)
+
+`python -m silentguard.evaluation.cell_detection test`, run once with the frozen detector. Report: `experiments/deva/reports/cell_detection_test.json`.
+
+| Table | Precision | Recall | F1 | Blank cells only, F1 | GIDCL F1 | Raha F1 (in GIDCL) |
+|---|---|---|---|---|---|---|
+| Flights | 0.97 | 0.49 | 0.65 | 0.64 | 0.96 | 0.89 |
+| Rayyan | 0.04 | 0.08 | 0.06 | 0.06 | 0.90 | 0.88 |
+
+**The detector does not generalise.** Development F1 was 0.95 and 0.98.
+
+Looked at only after the run, with no change to the detector (headers match and rows line up, so the scorer is not the cause):
+- **Rayyan.** 722 of 948 errors are dates with their parts reordered (`4/2/15` should be `2/15/04`); none was found. Most false alarms are cells blank in the clean table too, in `jounral_abbreviation`, `article_language` and `journal_issn`.
+- **Flights.** Recall is low on actual times: 390 of 1,558 and 415 of 1,351 found. These are mostly times that look valid but differ from the true one. The `dependency` rule, which should compare sources for one flight, contributes nothing (precision 0.00 alone). A likely reason is that too many values disagree to reach its 90% agreement level; this was not tested.
