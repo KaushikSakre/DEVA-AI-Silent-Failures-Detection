@@ -155,3 +155,9 @@ Inspected all 198 run folders: none missing, none interrupted; the 14 crashes ar
 **Check:** `python -m unittest discover -s tests -t .` (90 pass), `python -m silentguard.deva_eval.verify` (198 of 198 fine). Report: `experiments/deva/reports/detector_v1_validation.csv`. Rerun: `python -m silentguard.deva_eval.detector` (about 10 minutes).
 
 **Still open:** reviewers fill `audit.csv`; decide whether C2 should count time-text conversion; C6/C7 rules; trust score and breaker (Day 9); thresholds freeze before held-out.
+
+## 2026-12-27: audit sheet rebuild fixed
+
+`audit.py` put reviewers' answers back by row number (`A01`, ...). A change in the oracle rules would have moved answers to other findings. It now matches them on run and check, and stops without writing if an answered row is no longer flagged. No answers had been entered, so nothing was affected. `audit.py` was not rerun. Check: `python -m unittest tests.test_audit`.
+
+Breaker off/on results and timing are in [record 08](08-trust-and-breaker.md).
