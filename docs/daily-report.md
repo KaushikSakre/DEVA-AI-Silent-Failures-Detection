@@ -127,3 +127,7 @@ Date, token and date-strip damage can never be "disclosed": DEVA's report has no
 - Built the circuit breaker (D44). On 99 validation runs it halted 28 of 37 silent failures and no clean run (answer key unaudited; the zero is largely by construction). It stopped 68 runs in all, 40 of them for harm DEVA had already disclosed.
 - Rechecked the 108 saved dev, test and seen scores: all reproduce. 107 tests pass.
 - Two studies (D43): DEVA with base paper Kumar, cell detection with GIDCL. One paper or two is not decided, and the professor has not yet confirmed.
+- Added breaker off/on intervals (D45): silent failures delivered fall from 6 to 2 of 20 natural runs and from 31 to 7 of 79 injected runs, but delivery falls from 85% to 35% and from 86% to 25%. Validation only, answer key unaudited.
+- Fixed a bug that could have moved reviewers' audit answers to the wrong rows. No answers had been entered.
+- Drafted the DEVA paper's method and results ([deva-paper-draft.md](deva-paper-draft.md)) and listed two statements to fix in the literature review ([literature-review-corrections.md](literature-review-corrections.md)).
+- Timed the tools ten times per mode. With the breaker and no halt they take about 4.5 times as long (about 0.4 s more per table), mostly from tracing.
