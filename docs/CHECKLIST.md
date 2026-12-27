@@ -115,7 +115,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] **(team)** Professor confirms Kumar as base paper; team decides one paper or two
 - [ ] **(team)** Two reviewers fill in `experiments/deva/audit.csv` independently
 - [ ] Freeze the answer-key rules and thresholds after the review
-- [ ] Build the circuit breaker; test on validation tables
+- [x] Build the circuit breaker; test on validation tables (28 of 37 silent failures halted, 68 of 99 runs halted; answer key unaudited)
 - [ ] One run on the held-out tables, then write up
 
 ## Phase 9 — Integration and write-up
@@ -181,4 +181,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-26 | Detector improved and frozen (D40). Development F1: Hospital 0.95, Beers 0.98. Test tables not run. |
 | 2026-12-26 | Test run of the frozen detector: F1 0.65 Flights, 0.06 Rayyan, no better than flagging blank cells (D41). |
 | 2026-12-26 | Version 2 frozen (D42) and run on unseen Tax and IMDB; the run stopped before version 1 on IMDB. |
-| 2026-12-27 | Ran the missing score and recorded the unseen results: neither version carries over. Two studies (D43); one paper or two not decided. |
+| 2026-12-27 | Built the tool-level breaker and ran it on validation tables (D44). Ran the missing score and recorded the unseen results: neither version carries over. Two studies (D43); one paper or two not decided. |
