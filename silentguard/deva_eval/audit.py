@@ -90,9 +90,23 @@ def injected_items(manifest) -> list:
     return chosen
 
 
+def carry_answers(table: pd.DataFrame, old: pd.DataFrame) -> pd.DataFrame:
+    """Copy reviewers' answers from the old sheet, matched on run and check (row numbers can move).
+
+    Stops if an answered row has no place in the new sheet, so answers are never lost or moved."""
+    key = ["run_id", "check"]
+    kept = old.fillna("").set_index(key)[REVIEW]
+    answered = kept[(kept != "").any(axis=1)]
+    gone = [k for k in answered.index if k not in set(zip(table["run_id"], table["check"]))]
+    if gone:
+        raise ValueError(f"reviewed rows are no longer flagged, sheet left unchanged: {gone}")
+    out = table.drop(columns=REVIEW).join(kept, on=key)
+    return out[COLUMNS].fillna("")
+
+
 def main() -> None:
     manifest = pd.read_csv(MANIFEST).set_index("table_id")
-    old = pd.read_csv(AUDIT, dtype=str).set_index("audit_id") if AUDIT.exists() else None
+    old = pd.read_csv(AUDIT, dtype=str) if AUDIT.exists() else None
     rows, notes = [], []
     for folder in sorted(RUNS.glob("base-*-off")):
         oracle = json.loads((folder / "oracle.json").read_text(encoding="utf-8"))
@@ -128,9 +142,7 @@ def main() -> None:
                      f"Oracle: {text}. Status: {run['status']}.\n" + "\n".join(lines) + "\n")
     table = pd.DataFrame(rows, columns=COLUMNS)
     if old is not None:                                      # keep reviewers' answers if the sheet is rebuilt
-        for column in REVIEW:
-            table[column] = [old[column].get(a, "") if a in old.index else "" for a in table["audit_id"]]
-        table = table.fillna("")
+        table = carry_answers(table, old)
     table.to_csv(AUDIT, index=False, lineterminator="\n")
     header = ("# Audit evidence (local only, may contain table content)\n\n"
               "Two reviewers fill their own columns in `experiments/deva/audit.csv`, **without looking at each "
