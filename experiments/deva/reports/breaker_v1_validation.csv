@@ -1,0 +1,3 @@
+set,runs,halted,silent_off,silent_halted,harmed_off,harmed_halted,clean_off,false_halts
+natural,20,12,6,4,14,12,6,0
+injected,79,56,31,24,64,56,15,0
