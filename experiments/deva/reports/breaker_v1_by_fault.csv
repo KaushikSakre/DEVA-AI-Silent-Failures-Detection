@@ -1,0 +1,9 @@
+fault,negative_control,runs,off_delivered,on_delivered,off_silent,on_silent,halted
+all_unique_floats,False,8,7,0,2,0,7
+constant_col,True,12,10,4,3,1,8
+date_strip,False,2,2,0,2,0,2
+date_swap,False,2,2,0,2,0,2
+duplicates,True,15,13,7,4,2,8
+heavy_tail,False,13,11,4,5,2,8
+missing_rate,False,10,8,2,1,0,7
+numeric_tokens,False,17,15,3,12,2,14
