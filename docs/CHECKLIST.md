@@ -89,7 +89,7 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [x] Final plan, Day 1-3 catch-up: `env.json`, Online Retail `.xlsx` added, F8 confirmed and F9 mismatch found on controlled inputs (record 09)
 - [x] Final plan, Level A first pass: 40 base tables staged, tracer, harness and oracle v0 built, run with breaker off (record 09)
 - [ ] **(team)** Two people audit 30 flagged steps; fix the oracle (Final_plan day 4)
-- [ ] Fault injector and about 150 injected copies; negative controls
+- [x] Fault injector and 158 injected copies; negative controls (D34)
 - [ ] Detector severity levels, entropy trust score evaluation, circuit breaker on vs off, metrics and `verify.py`
 - [ ] Level B agent-level run (needs an LLM)
 - [x] **(key)** Pilot on a small task sample (20 DABench tasks, about 2,000 tokens each)
@@ -116,6 +116,9 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 - [ ] **(team)** Two reviewers fill in `experiments/deva/audit.csv` independently
 - [ ] Freeze the answer-key rules and thresholds after the review
 - [x] Build the circuit breaker; test on validation tables (28 of 37 silent failures halted, 68 of 99 runs halted; answer key unaudited)
+- [x] Breaker off/on tables with intervals (`metrics.py`, validation only)
+- [x] Timing: ten repetitions, paired tests (about 4.5 times the time when not halted)
+- [x] Draft of method, validation results and limits ([deva-paper-draft.md](deva-paper-draft.md)); not ready to submit
 - [ ] One run on the held-out tables, then write up
 
 ## Phase 9 — Integration and write-up
@@ -182,3 +185,4 @@ Not done by an agent, and no longer needed for submission: re-running the three 
 | 2026-12-26 | Test run of the frozen detector: F1 0.65 Flights, 0.06 Rayyan, no better than flagging blank cells (D41). |
 | 2026-12-26 | Version 2 frozen (D42) and run on unseen Tax and IMDB; the run stopped before version 1 on IMDB. |
 | 2026-12-27 | Built the tool-level breaker and ran it on validation tables (D44). Ran the missing score and recorded the unseen results: neither version carries over. Two studies (D43); one paper or two not decided. |
+| 2026-12-27 | Added breaker off/on intervals (D45), timing script, DEVA paper draft, literature-review corrections; fixed how `audit.py` keeps reviewers' answers. |
