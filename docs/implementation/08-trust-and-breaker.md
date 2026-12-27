@@ -20,10 +20,10 @@ This is the project's main new idea: notice that trust is falling across steps a
 Thresholds are fixed before test runs, and the entropy monitor is compared with the simple baseline.
 
 ## What was done
-Nothing yet.
+For the agent-level monitor, nothing yet. For DEVA's tools, see the dated sections below.
 
 ## Results
-None yet.
+See below.
 
 ## Still open
 - Liu 2026 has not been read or checked
@@ -51,3 +51,31 @@ The sections above describe the older agent-level monitor. This is the breaker o
 - A halt prevents a damaged file but delivers nothing. Report delivery together with prevented harm.
 
 **Still open.** Two-person audit; then decide the column rule and C2, freeze, and run the held-out tables once. Trust score not evaluated. Overhead not measured.
+
+## 2026-12-27: breaker off against on, with intervals
+
+**What and why.** `silentguard/deva_eval/metrics.py` reads the saved validation runs (DEVA is not run again) and writes the tables the paper needs. Delivery is reported beside prevented harm, because a halted run delivers nothing. Copies of one base table are not independent, so the 95% intervals resample the 20 base tables (10,000 resamples, seed 42) (D45).
+
+**Check.** `python -m unittest tests.test_deva_metrics`, then `python -m silentguard.deva_eval.metrics`. Files: `experiments/deva/reports/breaker_v1_runs.csv`, `_intervals.csv`, `_by_fault.csv`.
+
+**Result. Validation only, answer key not audited.** Share of runs, breaker off to on (change, 95% interval):
+
+| | Natural (20 runs) | Injected (79 runs) |
+|---|---|---|
+| Output delivered | 0.85 to 0.35 (-0.50; -0.70 to -0.30) | 0.86 to 0.25 (-0.61; -0.79 to -0.43) |
+| Silent failure delivered | 0.30 to 0.10 (-0.20; -0.40 to -0.05) | 0.39 to 0.09 (-0.30; -0.48 to -0.15) |
+| Harmed output delivered | 0.60 to 0.10 (-0.50; -0.70 to -0.30) | 0.71 to 0.10 (-0.61; -0.79 to -0.43) |
+
+**Read with care.** The breaker prevents harm mainly by delivering much less. The halts on negative-control copies (`constant_col`, `duplicates`) are on runs the answer key calls harmed; no run it calls clean was halted.
+
+## 2026-12-27: time added by tracing and the breaker
+
+**What and why.** `silentguard/deva_eval/timing.py` times the two tool calls on the 99 validation runs in three modes (alone, traced, breaker), ten times each, order rotated. The base paper reports overhead with repeated timing and paired tests (D45).
+
+**Check.** `python -m silentguard.deva_eval.timing --reps 10` (about 85 minutes), or `--report-only` to recompute from the saved times. Files: `experiments/deva/reports/timing_v1_validation.csv`, `_tests.csv`, `_runs.csv`. Test: `tests/test_timing.py`.
+
+**Result.** Median ratio to the tools alone. Tables the breaker did not halt: tracing 4.1, breaker 4.4 to 4.5 (about 0.4 s more per table). Halted tables: breaker 1.1 to 1.2, not significantly different from 1, because later steps are skipped. The breaker itself adds 8 to 9% on top of tracing.
+
+**Read with care.** One laptop, other light programs running at times. Totals are dominated by the larger tables. The traced mode includes research profiling that a deployed breaker would not need.
+
+**Still open.** Profile only what the rules need, if overhead matters for the paper.
