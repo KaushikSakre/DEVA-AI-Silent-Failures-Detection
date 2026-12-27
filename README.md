@@ -14,7 +14,8 @@ An AI data-analysis agent can run without any error and still return a believabl
 | Evaluation code | Core built and tested; one of four benchmark scorers |
 | Plain analyst agent and 50-task pilot | Done |
 | First validation checks | Done |
-| Trust signal, circuit breaker and experiments | Not started |
+| Circuit breaker for DEVA's tools | First version, run on validation tables only; answer key not yet audited |
+| Trust signal and full experiments | Trust score computed but not evaluated |
 
 ## DEVA: the starting system
 
