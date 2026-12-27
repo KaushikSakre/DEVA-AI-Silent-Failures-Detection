@@ -1,0 +1,19 @@
+set,rate,breaker,runs,base_tables,share,low,high
+natural,delivered,off,20,20,0.85,0.7,1.0
+natural,delivered,on,20,20,0.35,0.15,0.55
+natural,delivered,on minus off,20,20,-0.5,-0.7,-0.3
+natural,silent_failure_delivered,off,20,20,0.3,0.1,0.5
+natural,silent_failure_delivered,on,20,20,0.1,0.0,0.25
+natural,silent_failure_delivered,on minus off,20,20,-0.2,-0.4,-0.05
+natural,harmed_output_delivered,off,20,20,0.6,0.4,0.8
+natural,harmed_output_delivered,on,20,20,0.1,0.0,0.25
+natural,harmed_output_delivered,on minus off,20,20,-0.5,-0.7,-0.3
+injected,delivered,off,79,20,0.861,0.7,1.0
+injected,delivered,on,79,20,0.253,0.101,0.418
+injected,delivered,on minus off,79,20,-0.608,-0.787,-0.425
+injected,silent_failure_delivered,off,79,20,0.392,0.215,0.577
+injected,silent_failure_delivered,on,79,20,0.089,0.0,0.225
+injected,silent_failure_delivered,on minus off,79,20,-0.304,-0.475,-0.154
+injected,harmed_output_delivered,off,79,20,0.709,0.537,0.872
+injected,harmed_output_delivered,on,79,20,0.101,0.0,0.231
+injected,harmed_output_delivered,on minus off,79,20,-0.608,-0.787,-0.425
