@@ -1,0 +1,13 @@
+set,tables,compare,n,base_tables,median_ratio,low,high,p,p_holm
+injected,halted,traced / plain,56,19,3.561,2.53,5.132,7.547498213151496e-11,9.056997855781796e-10
+injected,halted,breaker / plain,56,19,1.085,0.74,1.563,0.2534574194625805,0.506914838925161
+injected,halted,breaker / traced,56,19,0.295,0.203,0.384,1.3722455255774756e-06,1.0977964204619804e-05
+injected,not halted,traced / plain,23,8,4.086,3.226,4.837,2.384185791015625e-07,2.6226043701171875e-06
+injected,not halted,breaker / plain,23,8,4.511,3.836,5.014,2.384185791015625e-07,2.6226043701171875e-06
+injected,not halted,breaker / traced,23,8,1.094,1.028,1.15,7.152557373046875e-07,6.4373016357421875e-06
+natural,halted,traced / plain,12,12,3.514,2.014,5.306,0.00048828125,0.00341796875
+natural,halted,breaker / plain,12,12,1.176,0.83,1.803,0.4697265625,0.506914838925161
+natural,halted,breaker / traced,12,12,0.303,0.237,0.442,0.02685546875,0.08056640625
+natural,not halted,traced / plain,8,8,4.127,2.626,4.757,0.0078125,0.046875
+natural,not halted,breaker / plain,8,8,4.442,2.907,4.848,0.0078125,0.046875
+natural,not halted,breaker / traced,8,8,1.079,1.011,1.115,0.0078125,0.046875
