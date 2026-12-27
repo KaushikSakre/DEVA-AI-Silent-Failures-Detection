@@ -31,8 +31,10 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def run_table(table_id: str, source: Path, run_id: str, mode: str = "breaker_off", runs_dir: Path = RUNS) -> dict:
-    """Run both tools on a copy of `source`. Returns the run record (also written to run.json)."""
+def run_table(table_id: str, source: Path, run_id: str, mode: str = "breaker_off", runs_dir: Path = RUNS,
+              breaker=None) -> dict:
+    """Run both tools on a copy of `source`. Returns the run record (also written to run.json).
+    A `breaker` watches each step and may stop the run (see breaker.py)."""
     folder = Path(runs_dir) / run_id
     work = folder / "work"                       # DEVA writes its output files next to its input
     work.mkdir(parents=True, exist_ok=True)
@@ -48,6 +50,8 @@ def run_table(table_id: str, source: Path, run_id: str, mode: str = "breaker_off
 
     # Tool 1: preprocessing
     trace = Trace("preprocessing")
+    if breaker:
+        breaker.watch(trace)
     with traced(pre_tool, PREPROCESS_STEPS, trace):
         report = json.loads(pre_tool._run(str(local), local.name))
     steps += trace.steps
@@ -60,6 +64,8 @@ def run_table(table_id: str, source: Path, run_id: str, mode: str = "breaker_off
 
         # Tool 2: feature engineering, on the file tool 1 saved
         trace = Trace("feature_engineering", trust=steps[-1]["cumulative_trust"], first_step=len(steps) + 1)
+        if breaker:
+            breaker.watch(trace)
         with traced(fe_tool, ENGINEER_STEPS, trace):
             fe_report = json.loads(fe_tool._run(report["preprocessed_file_path"], report["preprocessed_file_name"]))
         steps += trace.steps
@@ -69,6 +75,12 @@ def run_table(table_id: str, source: Path, run_id: str, mode: str = "breaker_off
         else:
             record["engineered_file"] = fe_report["engineered_file_path"]
             record["engineered_sha256"] = sha256(fe_report["engineered_file_path"])
+
+    if breaker:
+        if breaker.halted:   # DEVA reports the halt as its own error; say what really stopped it
+            record.update(status="halted", stopped_at=breaker.halted["tool"], halt=breaker.halted)
+        (folder / "flags.jsonl").write_text(
+            "".join(json.dumps({"run_id": run_id, **f}) + "\n" for f in breaker.flags), encoding="utf-8")
 
     record["seconds"] = round((datetime.now(timezone.utc) - started).total_seconds(), 3)
     (folder / "run.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
